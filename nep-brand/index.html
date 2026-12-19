@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <base href="/nep-brand/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NẾP — Không Gian Trưng Bày 3D | BST Mùa Hè 8/3</title>
+  <title>NẾP — ONE LIFESTYLE, ENDLESS STYLES</title>
 
   <!-- Google Fonts: Refined Serif + Clean Vietnamese Sans-serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -311,7 +311,7 @@
   <!-- Loading Screen -->
   <div id="loader">
     <div class="font-serif-display text-5xl tracking-[0.28em] text-[#2A2622] pl-[0.28em]">NẾP</div>
-    <p class="mt-3 text-[11px] uppercase tracking-[0.32em] text-[#7A7268]">BST Mùa Hè 8/3</p>
+    <p class="mt-3 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#7A7268] text-center px-4">ONE LIFESTYLE, ENDLESS STYLES</p>
     <div class="loader-line"></div>
   </div>
 
@@ -321,10 +321,10 @@
   <!-- Top Minimal Header -->
   <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6 pointer-events-none">
     <!-- Brand Wordmark -->
-    <div class="pointer-events-auto flex items-baseline gap-3 glass-panel px-4 py-2 sm:px-5 sm:py-2.5 rounded-full">
-      <h1 class="font-serif-display text-2xl sm:text-[28px] font-medium tracking-[0.22em] text-[#2A2622] leading-none pl-1">NẾP</h1>
+    <div class="pointer-events-auto flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3 glass-panel px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-2xl sm:rounded-full max-w-[78vw] sm:max-w-none">
+      <h1 class="font-serif-display text-[22px] sm:text-[28px] font-medium tracking-[0.22em] text-[#2A2622] leading-none pl-0.5 sm:pl-1">NẾP</h1>
       <span class="hidden sm:inline-block h-3.5 w-px bg-[#2A2622]/20"></span>
-      <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#766E65] font-medium">BST Mùa Hè 8/3</span>
+      <span class="text-[8.5px] sm:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#766E65] font-medium whitespace-nowrap">ONE LIFESTYLE, ENDLESS STYLES</span>
     </div>
 
     <!-- Right Hint + Cart Badge -->
@@ -353,21 +353,26 @@
     <span id="toast-text" class="text-xs sm:text-[13px] font-medium text-[#2A2622] whitespace-nowrap">Đã thêm vào giỏ hàng</span>
   </div>
 
-  <!-- Left / Right Frosted Glass Navigation Buttons -->
-  <button id="prev-btn" class="fixed left-3 sm:left-7 top-[46%] sm:top-1/2 -translate-y-1/2 z-20 glass-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Váy trước">
-    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Left / Right Frosted Glass Navigation Buttons (flank bottom swatch bar on mobile so dresses stay unobstructed; exact centered sides on desktop) -->
+  <button id="prev-btn" class="fixed left-4 bottom-6 sm:bottom-auto sm:left-7 sm:top-1/2 sm:-translate-y-1/2 z-20 glass-btn w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Váy trước">
+    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
       <path d="M15 18l-6-6 6-6"/>
     </svg>
   </button>
 
-  <button id="next-btn" class="fixed right-3 sm:right-7 top-[46%] sm:top-1/2 -translate-y-1/2 z-20 glass-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Váy tiếp theo">
-    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <button id="next-btn" class="fixed right-4 bottom-6 sm:bottom-auto sm:right-7 sm:top-1/2 sm:-translate-y-1/2 z-20 glass-btn w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Váy tiếp theo">
+    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9 18l6-6-6-6"/>
     </svg>
   </button>
 
+  <!-- Subtle Mobile-Only Hint Above Bottom Swatch Bar -->
+  <div class="sm:hidden fixed bottom-[76px] left-1/2 -translate-x-1/2 z-20 pointer-events-none glass-panel rounded-full px-3.5 py-1.5 text-[10.5px] text-[#6E665D] whitespace-nowrap">
+    Chạm vào váy để xem chi tiết
+  </div>
+
   <!-- Bottom Center Color Swatch Indicator Pill -->
-  <nav aria-label="Chọn mẫu váy" class="fixed bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-4 py-2.5 flex items-center gap-3.5">
+  <nav aria-label="Chọn mẫu váy" class="fixed bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-4 py-2.5 flex items-center gap-3.5 h-10 sm:h-auto">
     <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="0" style="background:#F5EFE4;" title="Set Tweed & Tulle Cổ Sen Kem"></button>
     <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="1" style="background:#F8F4EC;" title="Set Váy Hoa Nổi 3D Kem"></button>
     <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="2" style="background:#EFE9DC;" title="Váy Ren Cổ Tàu Khuy Nơ Đen"></button>
@@ -376,76 +381,77 @@
 
   <!-- Dedicated Single-Product Showcase Overlay Page -->
   <aside id="product-card" class="card-hidden" role="dialog" aria-modal="true" aria-label="Chi tiết sản phẩm">
-    <div class="showcase-shell relative w-full max-w-[980px] max-h-[94vh] overflow-y-auto glass-panel rounded-[28px] sm:rounded-[34px] p-5 sm:p-8 md:p-10">
+    <div class="showcase-shell relative w-full max-w-[980px] max-h-[90dvh] sm:max-h-[94vh] overflow-y-auto glass-panel rounded-[24px] sm:rounded-[34px] p-4 sm:p-8 md:p-10">
       <!-- Top Bar: Back to Rack + Close -->
-      <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-        <button id="close-card-btn" class="glass-btn h-9 sm:h-10 px-3.5 sm:px-4 rounded-full flex items-center gap-2 text-xs font-medium text-[#2A2622]">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div class="flex items-center justify-between gap-2 mb-3 sm:mb-6">
+        <button id="close-card-btn" class="glass-btn h-8 sm:h-10 px-3 sm:px-4 rounded-full flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium text-[#2A2622] whitespace-nowrap shrink-0">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M15 18l-6-6 6-6"/>
           </svg>
-          <span>Quay lại kệ trưng bày</span>
+          <span class="sm:hidden">Quay lại</span>
+          <span class="hidden sm:inline">Quay lại kệ trưng bày</span>
         </button>
 
-        <div class="flex items-center gap-2">
-          <button id="modal-prev-btn" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Sản phẩm trước">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="modal-prev-btn" class="glass-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#2A2622] shrink-0" aria-label="Sản phẩm trước">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <span id="dress-index" class="text-[11px] font-medium tracking-[0.22em] text-[#7A7268] min-w-[48px] text-center">01 / 04</span>
-          <button id="modal-next-btn" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Sản phẩm tiếp">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          <span id="dress-index" class="text-[10.5px] sm:text-[11px] font-medium tracking-[0.2em] text-[#7A7268] min-w-[44px] sm:min-w-[48px] text-center whitespace-nowrap">01 / 04</span>
+          <button id="modal-next-btn" class="glass-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#2A2622] shrink-0" aria-label="Sản phẩm tiếp">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Two-Column Dedicated Showcase: Left 360° Hero Dress, Right Editorial Info -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-6 md:gap-10 items-center">
         <!-- Left: Interactive 360° Product Stage -->
         <div class="md:col-span-6 flex flex-col items-center">
-          <div id="detail-canvas-wrap" class="relative w-full aspect-[4/4.6] max-h-[460px] rounded-[24px] bg-gradient-to-b from-[#FAF7F2] via-[#F4EFE7] to-[#EAE2D6] border border-white/85 flex items-center justify-center overflow-hidden shadow-inner">
+          <div id="detail-canvas-wrap" class="relative w-full h-[238px] sm:h-auto sm:aspect-[4/4.6] sm:max-h-[460px] rounded-[20px] sm:rounded-[24px] bg-gradient-to-b from-[#FAF7F2] via-[#F4EFE7] to-[#EAE2D6] border border-white/85 flex items-center justify-center overflow-hidden shadow-inner">
             <canvas id="detail-canvas" width="560" height="816" class="h-[92%] w-auto object-contain pointer-events-none"></canvas>
-            <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 border border-white/90 text-[10.5px] text-[#6B6258] shadow-sm whitespace-nowrap">
-              <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <div class="pointer-events-none absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/75 border border-white/90 text-[9.5px] sm:text-[10.5px] text-[#6B6258] shadow-sm whitespace-nowrap">
+              <svg class="w-3 h-3 opacity-75 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
               <span>Kéo ngang để xoay váy 360°</span>
             </div>
           </div>
 
-          <!-- Quick Angle Chips -->
-          <div class="mt-3.5 flex items-center justify-center flex-wrap gap-1.5" role="group" aria-label="Chọn góc xem váy">
-            <button class="angle-chip active px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="0">Mặt trước</button>
-            <button class="angle-chip px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="1.5708">Nghiêng trái</button>
-            <button class="angle-chip px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="3.1416">Mặt sau</button>
-            <button class="angle-chip px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="-1.5708">Nghiêng phải</button>
+          <!-- Quick Angle Chips (single row compact on mobile, exact original on desktop) -->
+          <div class="mt-2.5 sm:mt-3.5 flex items-center justify-center flex-nowrap sm:flex-wrap gap-1 sm:gap-1.5 w-full" role="group" aria-label="Chọn góc xem váy">
+            <button class="angle-chip active px-2.5 sm:px-3.5 h-7 sm:h-8 rounded-full text-[10px] sm:text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C] whitespace-nowrap" data-angle="0">Mặt trước</button>
+            <button class="angle-chip px-2.5 sm:px-3.5 h-7 sm:h-8 rounded-full text-[10px] sm:text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C] whitespace-nowrap" data-angle="1.5708">Nghiêng trái</button>
+            <button class="angle-chip px-2.5 sm:px-3.5 h-7 sm:h-8 rounded-full text-[10px] sm:text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C] whitespace-nowrap" data-angle="3.1416">Mặt sau</button>
+            <button class="angle-chip px-2.5 sm:px-3.5 h-7 sm:h-8 rounded-full text-[10px] sm:text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C] whitespace-nowrap" data-angle="-1.5708">Nghiêng phải</button>
           </div>
         </div>
 
-        <!-- Right: Product Info Panel -->
+        <!-- Right: Product Info Panel (compact on mobile, exact original on desktop) -->
         <div id="detail-content" class="detail-swap md:col-span-6 flex flex-col">
-          <div class="flex items-center gap-2 mb-3">
-            <span id="dress-tag" class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/75 border border-white/90 text-[#595148] font-medium">Tweed & Tulle</span>
-            <span id="dress-material-badge" class="text-[10px] uppercase tracking-[0.16em] px-3 py-1 rounded-full bg-[#EFECE6]/80 text-[#766E65] font-medium">Thủ công · BST 8/3</span>
+          <div class="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-3">
+            <span id="dress-tag" class="text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.2em] px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/75 border border-white/90 text-[#595148] font-medium">Tweed & Tulle</span>
+            <span id="dress-material-badge" class="text-[9.5px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.16em] px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#EFECE6]/80 text-[#766E65] font-medium">Thiết kế thủ công</span>
           </div>
 
-          <h2 id="dress-name" class="font-serif-display text-[32px] sm:text-[40px] leading-[1.08] font-medium text-[#2A2622]">
+          <h2 id="dress-name" class="font-serif-display text-[25px] sm:text-[40px] leading-[1.08] font-medium text-[#2A2622]">
             Set Tweed & Tulle Cổ Sen Kem
           </h2>
 
-          <div class="mt-3 flex items-center gap-3">
-            <span id="dress-price" class="text-[20px] font-semibold tracking-wide text-[#2A2622]">689.000đ</span>
+          <div class="mt-1.5 sm:mt-3 flex items-center gap-2.5 sm:gap-3">
+            <span id="dress-price" class="text-[17px] sm:text-[20px] font-semibold tracking-wide text-[#2A2622]">689.000đ</span>
             <span class="w-1.5 h-1.5 rounded-full bg-[#BFA37E]"></span>
-            <span id="dress-color-label" class="text-[13px] text-[#766E65]">Kem ngà</span>
+            <span id="dress-color-label" class="text-[12px] sm:text-[13px] text-[#766E65]">Kem ngà</span>
           </div>
 
           <!-- Material Spec Line -->
-          <div class="mt-4 pt-4 border-t border-[#2A2622]/10">
-            <div class="text-[10px] uppercase tracking-[0.22em] text-[#8E785D] font-medium mb-1">Chất liệu & Thiết kế</div>
-            <p id="dress-desc" class="text-[13.5px] sm:text-[14px] leading-relaxed text-[#4F4841]">
+          <div class="mt-2.5 pt-2.5 sm:mt-4 sm:pt-4 border-t border-[#2A2622]/10">
+            <div class="text-[9.5px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#8E785D] font-medium mb-1">Chất liệu & Thiết kế</div>
+            <p id="dress-desc" class="text-[12.5px] sm:text-[14px] leading-relaxed text-[#4F4841]">
               Áo khoác tweed lửng phối cổ sen viền ren đính ngọc trai, tay voan bồng bo bèo và chân váy tulle 2 tầng bồng bềnh.
             </p>
           </div>
 
           <!-- AI Virtual Try-On Trigger -->
-          <button id="open-tryon-btn" class="btn-tryon-nep mt-6 w-full h-11 rounded-full text-[13px] font-medium tracking-wide flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 text-[#8E785D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <button id="open-tryon-btn" class="btn-tryon-nep mt-3.5 sm:mt-6 w-full h-10 sm:h-11 rounded-full text-[12.5px] sm:text-[13px] font-medium tracking-wide flex items-center justify-center gap-2">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8E785D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
               <path d="M19 16l.8 2 .2.2 2 .8-2 .8-.2.2-.8 2-.8-2-.2-.2-2-.8 2-.8.2-.2.8-2z"/>
             </svg>
@@ -453,16 +459,16 @@
           </button>
 
           <!-- Size Selector + Add to Cart -->
-          <div class="mt-4 pt-4 border-t border-[#2A2622]/10 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2" role="group" aria-label="Chọn kích cỡ">
-              <button class="size-pill w-10 h-10 rounded-full text-xs font-medium transition-all bg-[#2A2622] text-[#FAF8F5] shadow-sm" data-size="S">S</button>
-              <button class="size-pill w-10 h-10 rounded-full text-xs font-medium transition-all bg-white/70 text-[#4A433C] border border-white/85 hover:bg-white" data-size="M">M</button>
-              <button class="size-pill w-10 h-10 rounded-full text-xs font-medium transition-all bg-white/70 text-[#4A433C] border border-white/85 hover:bg-white" data-size="L">L</button>
+          <div class="mt-3 pt-3 sm:mt-4 sm:pt-4 border-t border-[#2A2622]/10 flex items-center justify-between gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-2" role="group" aria-label="Chọn kích cỡ">
+              <button class="size-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full text-xs font-medium transition-all bg-[#2A2622] text-[#FAF8F5] shadow-sm" data-size="S">S</button>
+              <button class="size-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full text-xs font-medium transition-all bg-white/70 text-[#4A433C] border border-white/85 hover:bg-white" data-size="M">M</button>
+              <button class="size-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full text-xs font-medium transition-all bg-white/70 text-[#4A433C] border border-white/85 hover:bg-white" data-size="L">L</button>
             </div>
 
-            <button id="add-to-cart-btn" class="btn-primary-nep flex-1 h-11 rounded-full text-[13px] font-medium tracking-wide flex items-center justify-center gap-2">
+            <button id="add-to-cart-btn" class="btn-primary-nep flex-1 h-10 sm:h-11 rounded-full text-[12.5px] sm:text-[13px] font-medium tracking-wide flex items-center justify-center gap-2">
               <span>Thêm vào giỏ</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 5v14M5 12h14"/>
               </svg>
             </button>
@@ -1265,19 +1271,20 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
       const isMobile = w < 640;
-      camera.fov = isMobile ? 44 : 33;
+      camera.fov = isMobile ? 48 : 33;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
 
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
-      const halfSpanW = (rackSpan + 1.1) / 2;
-      const halfSpanH = isMobile ? 2.45 : 1.92;
+      // Tighter framing on mobile portrait so all 4 dresses read larger & balanced; desktop stays 100% identical
+      const halfSpanW = (rackSpan + (isMobile ? 0.52 : 1.1)) / 2;
+      const halfSpanH = isMobile ? 2.05 : 1.92;
       const distW = halfSpanW / (Math.tan(fovRad / 2) * camera.aspect);
       const distH = halfSpanH / Math.tan(fovRad / 2);
       const camZ = Math.max(distW, distH);
 
-      camera.position.set(0, 1.56, camZ);
-      camera.lookAt(0, 1.46, 0);
+      camera.position.set(0, isMobile ? 1.50 : 1.56, camZ);
+      camera.lookAt(0, isMobile ? 1.38 : 1.46, 0);
       renderer.setSize(w, h);
     }
     applyFixedCameraFraming();
@@ -1763,7 +1770,10 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      // Frame-rate independent delta (silky-smooth on both 60Hz & 120Hz ProMotion!)
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      const damp = (rate) => 1 - Math.exp(-rate * dt);
 
       dressSpriteControllers.forEach((ctrl, idx) => {
         const isSelected = idx === currentIndex;
@@ -1771,70 +1781,68 @@
 
         // Smooth spin inertia after releasing drag
         if (!(isDragging && isSelected)) {
-          ctrl.spinYaw += ctrl.spinVel;
-          ctrl.spinVel *= 0.90;
-          if (Math.abs(ctrl.spinVel) < 0.0002) ctrl.spinVel = 0;
+          ctrl.spinYaw += ctrl.spinVel * (dt * 60);
+          ctrl.spinVel *= Math.pow(0.915, dt * 60);
+          if (Math.abs(ctrl.spinVel) < 0.00018) ctrl.spinVel = 0;
         }
 
-        // Damped spring-pendulum physics (reacts naturally to mouse brushing across rack!)
-        const stiffness = 0.042;
-        const damping = 0.885;
-        ctrl.swingVel += -ctrl.swingAngle * stiffness;
-        ctrl.swingVel *= damping;
-        ctrl.swingAngle = THREE.MathUtils.clamp(ctrl.swingAngle + ctrl.swingVel, -0.22, 0.22);
+        // Damped spring-pendulum physics (reacts naturally to mouse/touch brushing across rack!)
+        const step60 = dt * 60;
+        ctrl.swingVel += -ctrl.swingAngle * 0.045 * step60;
+        ctrl.swingVel *= Math.pow(0.895, step60);
+        ctrl.swingAngle = THREE.MathUtils.clamp(ctrl.swingAngle + ctrl.swingVel * step60, -0.22, 0.22);
 
-        ctrl.pitchVel += -ctrl.pitchAngle * 0.05;
-        ctrl.pitchVel *= 0.86;
-        ctrl.pitchAngle = THREE.MathUtils.clamp(ctrl.pitchAngle + ctrl.pitchVel, -0.06, 0.08);
+        ctrl.pitchVel += -ctrl.pitchAngle * 0.052 * step60;
+        ctrl.pitchVel *= Math.pow(0.875, step60);
+        ctrl.pitchAngle = THREE.MathUtils.clamp(ctrl.pitchAngle + ctrl.pitchVel * step60, -0.06, 0.08);
 
         // Subtle ambient breathing sway + interactive mouse-brush swing
-        const ambientSway = Math.sin(t * (isSelected ? 1.0 : 0.76) + g.userData.phase) * 0.009;
+        const ambientSway = Math.sin(t * (isSelected ? 1.05 : 0.78) + g.userData.phase) * 0.009;
         ctrl.pivot.rotation.z = ambientSway + ctrl.swingAngle;
         ctrl.pivot.rotation.x = ctrl.pitchAngle;
 
         // Smooth hover lift/scale when browsing dresses on the rack
         const hTarget = ctrl.hoverTarget || 0;
-        ctrl.hoverAmt += (hTarget - ctrl.hoverAmt) * 0.14;
+        ctrl.hoverAmt += (hTarget - ctrl.hoverAmt) * damp(10);
         const s = 1 + ctrl.hoverAmt * 0.032;
         ctrl.pivot.scale.set(s, s, 1);
 
-        // Crisp single-sprite 6-angle selection + subtle 3D parallax tilt (zero blur/ghosting!)
+        // Crisp 4-view HD selection + smoothly eased 3D Y-turn tilt
         const { col, tilt } = resolveSharpAngle(ctrl.spinYaw);
         if (col !== ctrl.lastCol) {
           setPlaneAtlasCell(ctrl.geo, ctrl.rowIdx, col);
           ctrl.lastCol = col;
         }
-        ctrl.pivot.rotation.y = tilt;
+        ctrl.pivot.rotation.y += (tilt - ctrl.pivot.rotation.y) * damp(14);
 
         // Highlight active dress softly without muddying cream fabrics
         const targetTint = isSelected ? 1.0 : 0.92;
-        ctrl.tintVal += (targetTint - ctrl.tintVal) * 0.1;
+        ctrl.tintVal += (targetTint - ctrl.tintVal) * damp(7.5);
         tmpTint.setRGB(ctrl.tintVal, ctrl.tintVal * 0.997, ctrl.tintVal * 0.990);
         ctrl.mat.color.copy(tmpTint);
 
         const targetGlow = isSelected ? 0.95 : 0.0;
-        ctrl.focusGlow.material.opacity += (targetGlow - ctrl.focusGlow.material.opacity) * 0.1;
+        ctrl.focusGlow.material.opacity += (targetGlow - ctrl.focusGlow.material.opacity) * damp(7.5);
       });
 
-      // Dedicated modal 360° smooth glide (angle chips) + silky spin inertia
+      // Dedicated modal 360° smooth glide (angle chips) + silky frame-rate-independent inertia
       if (isDetailOpen && !modalDragging) {
         if (modalTargetYaw !== null) {
-          const step = (modalTargetYaw - modalYaw) * 0.14;
-          modalYaw += step;
-          if (Math.abs(modalTargetYaw - modalYaw) < 0.004) {
+          modalYaw += (modalTargetYaw - modalYaw) * damp(10.5);
+          if (Math.abs(modalTargetYaw - modalYaw) < 0.003) {
             modalYaw = modalTargetYaw;
             modalTargetYaw = null;
           }
           renderModalDressFrame();
-        } else if (Math.abs(modalYawVel) > 0.0002) {
-          modalYaw += modalYawVel;
-          modalYawVel *= 0.91;
+        } else if (Math.abs(modalYawVel) > 0.00018) {
+          modalYaw += modalYawVel * (dt * 60);
+          modalYawVel *= Math.pow(0.92, dt * 60);
           renderModalDressFrame();
         }
       }
 
       const spotTargetX = (currentIndex - 1.5) * RACK_SPACING;
-      focusSpotLight.position.x += (spotTargetX - focusSpotLight.position.x) * 0.08;
+      focusSpotLight.position.x += (spotTargetX - focusSpotLight.position.x) * damp(6.5);
 
       renderer.render(scene, camera);
     }
