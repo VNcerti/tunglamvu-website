@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Chỉ hỗ trợ phương thức POST.' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(503).json({
       error: 'Máy chủ chưa được cấu hình GEMINI_API_KEY trên Vercel Environment Variables.'
@@ -87,7 +87,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Không tìm thấy ảnh mẫu váy tham chiếu trên máy chủ.' });
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-image';
+  const model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash-image').trim();
   const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const promptText = [
@@ -137,8 +137,9 @@ module.exports = async function handler(req, res) {
         });
       }
       if (response.status === 401 || response.status === 403) {
-        return res.status(401).json({
-          error: 'GEMINI_API_KEY không hợp lệ hoặc chưa bật quyền gọi API.'
+        const detail = result?.error?.message ? ` (${result.error.message})` : '';
+        return res.status(response.status).json({
+          error: `GEMINI_API_KEY không hợp lệ hoặc chưa bật quyền gọi API${detail}`
         });
       }
       const msg = result?.error?.message || `Lỗi Gemini (${response.status}).`;
