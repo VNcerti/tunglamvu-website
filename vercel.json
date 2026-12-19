@@ -1,0 +1,23 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/", "destination": "/nep-brand", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/nep-brand", "destination": "/nep-brand/index.html" }
+  ],
+  "functions": {
+    "api/tryon.js": {
+      "maxDuration": 60,
+      "includeFiles": "nep-brand/assets/dress_*.jpg"
+    }
+  },
+  "headers": [
+    {
+      "source": "/nep-brand/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400" }
+      ]
+    }
+  ]
+}

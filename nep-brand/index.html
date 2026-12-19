@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/nep-brand/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NẾP — Không Gian Trưng Bày 3D | BST Mùa Hè 8/3</title>
+
+  <!-- Google Fonts: Refined Serif + Clean Vietnamese Sans-serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --ivory: #FAF8F5;
+      --beige: #EFECE6;
+      --ink: #2A2622;
+      --ink-muted: #766E65;
+      --gold: #BFA37E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #FAF8F5 0%, #F4F0E9 58%, #EAE4DA 100%);
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* 3D Canvas Container */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Liquid Glass / Frosted Glassmorphism */
+    .glass-panel {
+      background: rgba(255, 253, 250, 0.56);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 18px 45px rgba(55, 45, 35, 0.08),
+        0 2px 10px rgba(55, 45, 35, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-btn {
+      background: rgba(255, 253, 250, 0.62);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 28px rgba(50, 40, 30, 0.08);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.88);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(50, 40, 30, 0.12);
+    }
+
+    .glass-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #FAF8F5 0%, #EFECE6 100%);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-line {
+      width: 120px;
+      height: 1px;
+      background: rgba(42, 38, 34, 0.12);
+      overflow: hidden;
+      position: relative;
+      margin-top: 20px;
+    }
+
+    .loader-line::after {
+      content: '';
+      position: absolute;
+      left: -50%;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      background: #8E785D;
+      animation: slideLine 1.4s ease-in-out infinite;
+    }
+
+    @keyframes slideLine {
+      0% { left: -50%; }
+      100% { left: 100%; }
+    }
+
+    /* Swatch Dots */
+    .swatch-dot {
+      position: relative;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swatch-dot.active {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 0 3.5px #2A2622;
+    }
+
+    /* Toast Animation */
+    #toast {
+      transform: translate(-50%, -20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Dedicated Single-Product Showcase Overlay Modal */
+    #product-card {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(247, 243, 236, 0.94) 0%, rgba(238, 232, 222, 0.96) 100%);
+      backdrop-filter: blur(26px) saturate(125%);
+      -webkit-backdrop-filter: blur(26px) saturate(125%);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
+      overflow-y: auto;
+    }
+
+    #product-card.card-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #product-card .showcase-shell {
+      transform: translateY(22px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease;
+    }
+
+    #product-card:not(.card-hidden) .showcase-shell {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Smooth 3D floating hero garment stage inside dedicated product page */
+    #detail-canvas-wrap {
+      perspective: 1100px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #detail-canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    #detail-canvas {
+      transition: none;
+      filter: drop-shadow(0 28px 34px rgba(58, 46, 34, 0.14));
+      will-change: transform;
+    }
+
+    #product-card:not(.card-hidden) #detail-canvas {
+      animation: dressFloatIn 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes dressFloatIn {
+      0% { opacity: 0; transform: translateY(28px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .angle-chip {
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .angle-chip.active {
+      background: #2A2622;
+      color: #FAF8F5;
+      border-color: #2A2622;
+      box-shadow: 0 6px 14px rgba(42, 38, 34, 0.18);
+    }
+
+    /* Product Card Fade Update */
+    .detail-swap {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .detail-swap.updating {
+      opacity: 0.25;
+      transform: translateY(4px);
+    }
+
+    /* Primary Button */
+    .btn-primary-nep {
+      background: #2A2622;
+      color: #FAF8F5;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 10px 24px rgba(42, 38, 34, 0.18);
+    }
+
+    .btn-primary-nep:hover {
+      background: #1C1916;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(42, 38, 34, 0.24);
+    }
+
+    .btn-primary-nep:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* AI Try-On Button & Modal */
+    .btn-tryon-nep {
+      background: rgba(255, 255, 255, 0.72);
+      color: #2A2622;
+      border: 1px solid rgba(191, 163, 126, 0.55);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-tryon-nep:hover {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #BFA37E;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(142, 120, 93, 0.14);
+    }
+
+    #tryon-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    #tryon-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #tryon-modal .modal-sheet {
+      transform: translateY(18px) scale(0.98);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #tryon-modal.open .modal-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .tryon-spinner {
+      width: 34px;
+      height: 34px;
+      border: 2px solid rgba(42, 38, 34, 0.12);
+      border-top-color: #8E785D;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="font-serif-display text-5xl tracking-[0.28em] text-[#2A2622] pl-[0.28em]">NẾP</div>
+    <p class="mt-3 text-[11px] uppercase tracking-[0.32em] text-[#7A7268]">BST Mùa Hè 8/3</p>
+    <div class="loader-line"></div>
+  </div>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container" aria-label="Không gian 3D giá đỡ trưng bày váy NẾP"></div>
+
+  <!-- Top Minimal Header -->
+  <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6 pointer-events-none">
+    <!-- Brand Wordmark -->
+    <div class="pointer-events-auto flex items-baseline gap-3 glass-panel px-4 py-2 sm:px-5 sm:py-2.5 rounded-full">
+      <h1 class="font-serif-display text-2xl sm:text-[28px] font-medium tracking-[0.22em] text-[#2A2622] leading-none pl-1">NẾP</h1>
+      <span class="hidden sm:inline-block h-3.5 w-px bg-[#2A2622]/20"></span>
+      <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#766E65] font-medium">BST Mùa Hè 8/3</span>
+    </div>
+
+    <!-- Right Hint + Cart Badge -->
+    <div class="pointer-events-auto flex items-center gap-2.5">
+      <div class="hidden md:flex items-center gap-2 glass-panel px-3.5 py-2 rounded-full text-[11px] text-[#6E665D]">
+        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/>
+          <path d="M12 7v5l3 2" stroke-linecap="round"/>
+        </svg>
+        <span>Lướt chuột để đung đưa váy · Bấm vào váy để mở trang chi tiết</span>
+      </div>
+
+      <button id="cart-btn" class="glass-btn relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full text-[#2A2622]" aria-label="Giỏ hàng">
+        <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 7h12l1 12H5L6 7z"/>
+          <path d="M9 7a3 3 0 0 1 6 0"/>
+        </svg>
+        <span id="cart-count" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#2A2622] text-[#FAF8F5] text-[10px] font-semibold flex items-center justify-center shadow-md transition-transform duration-300">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 sm:top-24 left-1/2 z-40 glass-panel rounded-full px-5 py-2.5 flex items-center gap-2.5 shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-[#8FA895]"></span>
+    <span id="toast-text" class="text-xs sm:text-[13px] font-medium text-[#2A2622] whitespace-nowrap">Đã thêm vào giỏ hàng</span>
+  </div>
+
+  <!-- Left / Right Frosted Glass Navigation Buttons -->
+  <button id="prev-btn" class="fixed left-3 sm:left-7 top-[46%] sm:top-1/2 -translate-y-1/2 z-20 glass-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Váy trước">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 18l-6-6 6-6"/>
+    </svg>
+  </button>
+
+  <button id="next-btn" class="fixed right-3 sm:right-7 top-[46%] sm:top-1/2 -translate-y-1/2 z-20 glass-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Váy tiếp theo">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18l6-6-6-6"/>
+    </svg>
+  </button>
+
+  <!-- Bottom Center Color Swatch Indicator Pill -->
+  <nav aria-label="Chọn mẫu váy" class="fixed bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-4 py-2.5 flex items-center gap-3.5">
+    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="0" style="background:#F5EFE4;" title="Set Tweed & Tulle Cổ Sen Kem"></button>
+    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="1" style="background:#F8F4EC;" title="Set Váy Hoa Nổi 3D Kem"></button>
+    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="2" style="background:#EFE9DC;" title="Váy Ren Cổ Tàu Khuy Nơ Đen"></button>
+    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="3" style="background:#AEC5DE;" title="Váy Tweed Cổ Vuông Xanh Phấn"></button>
+  </nav>
+
+  <!-- Dedicated Single-Product Showcase Overlay Page -->
+  <aside id="product-card" class="card-hidden" role="dialog" aria-modal="true" aria-label="Chi tiết sản phẩm">
+    <div class="showcase-shell relative w-full max-w-[980px] max-h-[94vh] overflow-y-auto glass-panel rounded-[28px] sm:rounded-[34px] p-5 sm:p-8 md:p-10">
+      <!-- Top Bar: Back to Rack + Close -->
+      <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+        <button id="close-card-btn" class="glass-btn h-9 sm:h-10 px-3.5 sm:px-4 rounded-full flex items-center gap-2 text-xs font-medium text-[#2A2622]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          <span>Quay lại kệ trưng bày</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="modal-prev-btn" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Sản phẩm trước">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="dress-index" class="text-[11px] font-medium tracking-[0.22em] text-[#7A7268] min-w-[48px] text-center">01 / 04</span>
+          <button id="modal-next-btn" class="glass-btn w-9 h-9 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Sản phẩm tiếp">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Dedicated Showcase: Left 360° Hero Dress, Right Editorial Info -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
+        <!-- Left: Interactive 360° Product Stage -->
+        <div class="md:col-span-6 flex flex-col items-center">
+          <div id="detail-canvas-wrap" class="relative w-full aspect-[4/4.6] max-h-[460px] rounded-[24px] bg-gradient-to-b from-[#FAF7F2] via-[#F4EFE7] to-[#EAE2D6] border border-white/85 flex items-center justify-center overflow-hidden shadow-inner">
+            <canvas id="detail-canvas" width="560" height="816" class="h-[92%] w-auto object-contain pointer-events-none"></canvas>
+            <div class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 border border-white/90 text-[10.5px] text-[#6B6258] shadow-sm whitespace-nowrap">
+              <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Kéo ngang để xoay váy 360°</span>
+            </div>
+          </div>
+
+          <!-- Quick Angle Chips -->
+          <div class="mt-3.5 flex items-center justify-center flex-wrap gap-1.5" role="group" aria-label="Chọn góc xem váy">
+            <button class="angle-chip active px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="0">Mặt trước</button>
+            <button class="angle-chip px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="1.5708">Nghiêng trái</button>
+            <button class="angle-chip px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="3.1416">Mặt sau</button>
+            <button class="angle-chip px-3.5 h-8 rounded-full text-[11px] font-medium bg-white/65 border border-white/85 text-[#4A433C]" data-angle="-1.5708">Nghiêng phải</button>
+          </div>
+        </div>
+
+        <!-- Right: Product Info Panel -->
+        <div id="detail-content" class="detail-swap md:col-span-6 flex flex-col">
+          <div class="flex items-center gap-2 mb-3">
+            <span id="dress-tag" class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/75 border border-white/90 text-[#595148] font-medium">Tweed & Tulle</span>
+            <span id="dress-material-badge" class="text-[10px] uppercase tracking-[0.16em] px-3 py-1 rounded-full bg-[#EFECE6]/80 text-[#766E65] font-medium">Thủ công · BST 8/3</span>
+          </div>
+
+          <h2 id="dress-name" class="font-serif-display text-[32px] sm:text-[40px] leading-[1.08] font-medium text-[#2A2622]">
+            Set Tweed & Tulle Cổ Sen Kem
+          </h2>
+
+          <div class="mt-3 flex items-center gap-3">
+            <span id="dress-price" class="text-[20px] font-semibold tracking-wide text-[#2A2622]">689.000đ</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#BFA37E]"></span>
+            <span id="dress-color-label" class="text-[13px] text-[#766E65]">Kem ngà</span>
+          </div>
+
+          <!-- Material Spec Line -->
+          <div class="mt-4 pt-4 border-t border-[#2A2622]/10">
+            <div class="text-[10px] uppercase tracking-[0.22em] text-[#8E785D] font-medium mb-1">Chất liệu & Thiết kế</div>
+            <p id="dress-desc" class="text-[13.5px] sm:text-[14px] leading-relaxed text-[#4F4841]">
+              Áo khoác tweed lửng phối cổ sen viền ren đính ngọc trai, tay voan bồng bo bèo và chân váy tulle 2 tầng bồng bềnh.
+            </p>
+          </div>
+
+          <!-- AI Virtual Try-On Trigger -->
+          <button id="open-tryon-btn" class="btn-tryon-nep mt-6 w-full h-11 rounded-full text-[13px] font-medium tracking-wide flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-[#8E785D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+              <path d="M19 16l.8 2 .2.2 2 .8-2 .8-.2.2-.8 2-.8-2-.2-.2-2-.8 2-.8.2-.2.8-2z"/>
+            </svg>
+            <span>Thử váy xinh cùng NẾP AI</span>
+          </button>
+
+          <!-- Size Selector + Add to Cart -->
+          <div class="mt-4 pt-4 border-t border-[#2A2622]/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2" role="group" aria-label="Chọn kích cỡ">
+              <button class="size-pill w-10 h-10 rounded-full text-xs font-medium transition-all bg-[#2A2622] text-[#FAF8F5] shadow-sm" data-size="S">S</button>
+              <button class="size-pill w-10 h-10 rounded-full text-xs font-medium transition-all bg-white/70 text-[#4A433C] border border-white/85 hover:bg-white" data-size="M">M</button>
+              <button class="size-pill w-10 h-10 rounded-full text-xs font-medium transition-all bg-white/70 text-[#4A433C] border border-white/85 hover:bg-white" data-size="L">L</button>
+            </div>
+
+            <button id="add-to-cart-btn" class="btn-primary-nep flex-1 h-11 rounded-full text-[13px] font-medium tracking-wide flex items-center justify-center gap-2">
+              <span>Thêm vào giỏ</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- AI Virtual Try-On Modal -->
+  <div id="tryon-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#2A2622]/30 backdrop-blur-md">
+    <div class="modal-sheet glass-panel relative w-full max-w-2xl rounded-[26px] p-5 sm:p-7 max-h-[92vh] overflow-y-auto">
+      <!-- Close Button -->
+      <button id="close-tryon-btn" class="glass-btn absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Đóng">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="pr-10">
+        <span class="text-[10px] uppercase tracking-[0.26em] text-[#8E785D] font-medium">NẾP Studio · AI Try-On</span>
+        <h3 class="font-serif-display text-2xl sm:text-3xl font-medium text-[#2A2622] mt-1">Thử váy xinh cùng NẾP AI</h3>
+        <p class="text-xs text-[#6E665D] mt-1">
+          Đang chọn: <strong id="tryon-dress-label" class="font-medium text-[#2A2622]">Set Tweed & Tulle Cổ Sen Kem</strong>
+        </p>
+      </div>
+
+      <!-- Content Grid: Upload + Result -->
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Left: Upload Area -->
+        <div class="flex flex-col">
+          <label for="tryon-file-input" id="tryon-dropzone" class="relative flex flex-col items-center justify-center w-full aspect-[3/4] rounded-2xl border border-dashed border-[#BFA37E]/70 bg-white/50 hover:bg-white/75 transition-colors cursor-pointer overflow-hidden p-4 text-center">
+            <img id="tryon-upload-preview" alt="Ảnh khách hàng" class="hidden absolute inset-0 w-full h-full object-cover" />
+            <div id="tryon-upload-placeholder" class="flex flex-col items-center gap-2.5">
+              <div class="w-11 h-11 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#8E785D]">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <span class="text-xs font-medium text-[#2A2622]">Tải ảnh chân dung của bạn</span>
+              <span class="text-[11px] text-[#7A7268] leading-relaxed">Chọn ảnh rõ mặt, ánh sáng tốt<br/>(JPG, PNG)</span>
+            </div>
+          </label>
+          <input id="tryon-file-input" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Right: AI Generated Result -->
+        <div class="flex flex-col">
+          <div class="relative flex flex-col items-center justify-center w-full aspect-[3/4] rounded-2xl bg-[#F2EDE4]/80 border border-white/80 overflow-hidden p-4 text-center">
+            <img id="tryon-result-img" alt="Kết quả mặc thử AI" class="hidden absolute inset-0 w-full h-full object-cover" />
+
+            <!-- Idle State -->
+            <div id="tryon-result-idle" class="flex flex-col items-center gap-2 text-[#7A7268]">
+              <svg class="w-8 h-8 opacity-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+              </svg>
+              <span class="text-xs leading-relaxed">Ảnh mặc thử sẽ hiển thị tại đây</span>
+            </div>
+
+            <!-- Loading State -->
+            <div id="tryon-result-loading" class="hidden flex-col items-center gap-3">
+              <div class="tryon-spinner"></div>
+              <span class="text-xs font-medium text-[#2A2622]">Đang lên phom váy trên ảnh...</span>
+              <span class="text-[11px] text-[#7A7268]">Quá trình mất khoảng vài giây</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message (No alert()) -->
+      <p id="tryon-error" class="hidden mt-3 text-xs text-[#9E3F35] bg-[#9E3F35]/10 px-3.5 py-2 rounded-xl text-center"></p>
+
+      <!-- Action Bar -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+        <button id="tryon-reset-btn" class="glass-btn px-4 h-10 rounded-full text-xs font-medium text-[#5C554E]">
+          Đổi ảnh khác
+        </button>
+
+        <div class="flex items-center gap-2">
+          <a id="tryon-download-btn" download="nep-tryon.png" class="hidden glass-btn px-4 h-10 rounded-full text-xs font-medium text-[#2A2622] flex items-center gap-1.5">
+            <span>Tải ảnh</span>
+          </a>
+          <button id="tryon-generate-btn" disabled class="btn-primary-nep px-5 h-10 rounded-full text-xs font-medium tracking-wide disabled:opacity-40 disabled:pointer-events-none">
+            Tạo ảnh mặc thử
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COLLECTION DATA — NẾP (4 Mẫu Váy Thực Tế Từ Turnaround Sheet)
+    // =========================================================================
+    const DRESSES = [
+      {
+        id: 'tweed-tulle-cream',
+        indexLabel: '01 / 04',
+        name: 'Set Tweed & Tulle Cổ Sen Kem',
+        tag: 'Tweed & Tulle',
+        colorName: 'Kem ngà',
+        price: '689.000đ',
+        hex: 0xF5EFE4,
+        sheenHex: 0xFFFDF8,
+        silhouette: 'tweed-tulle',
+        desc: 'Áo khoác tweed lửng phối cổ sen viền ren đính ngọc trai, tay voan bồng bo bèo và chân váy tulle 2 tầng bồng bềnh.'
+      },
+      {
+        id: 'floral-3d-ivory',
+        indexLabel: '02 / 04',
+        name: 'Set Váy Hoa Nổi 3D Kem',
+        tag: 'Hoa 3D nổi',
+        colorName: 'Trắng kem',
+        price: '759.000đ',
+        hex: 0xF7F3EA,
+        sheenHex: 0xFFFFFF,
+        silhouette: 'flower-3d',
+        desc: 'Thiết kế áo khoác lửng cổ tròn và chân váy chữ A phủ kín cánh hoa nổi 3D thủ công, tạo hiệu ứng thị giác mềm mại và nổi bật.'
+      },
+      {
+        id: 'lace-frog-button',
+        indexLabel: '03 / 04',
+        name: 'Váy Ren Cổ Tàu Khuy Nơ Đen',
+        tag: 'Ren hoa',
+        colorName: 'Kem ren',
+        price: '629.000đ',
+        hex: 0xF2ECE0,
+        sheenHex: 0xFFFBF2,
+        silhouette: 'lace-cheongsam',
+        desc: 'Phom váy chữ A ôm eo chất liệu ren hoa nổi tinh xảo, cổ tàu thanh lịch điểm nhấn 5 khuy tết đen cổ điển chạy dọc thân trước.'
+      },
+      {
+        id: 'blue-tweed-mini',
+        indexLabel: '04 / 04',
+        name: 'Váy Tweed Cổ Vuông Xanh Phấn',
+        tag: 'Tweed dệt',
+        colorName: 'Xanh phấn',
+        price: '599.000đ',
+        hex: 0xB2C9E2,
+        sheenHex: 0xE2EEFA,
+        silhouette: 'blue-tweed',
+        desc: 'Váy mini dáng chữ A ôm nhẹ vòng eo bằng vải tweed dệt xanh pastel, thiết kế hai dây bản to và cổ vuông hiện đại tôn dáng.'
+      }
+    ];
+
+    // State
+    let currentIndex = 0;
+    let selectedSize = 'S';
+    let cartCount = 0;
+    const dressGroups = [];
+    const hitMeshes = [];
+
+    // State
+    let isDetailOpen = false;
+    const RACK_SPACING = 1.42;
+    const RACK_TOP_Y = 2.68;
+
+    // Embedded lossless crisp 4-dress x 6-angle turnaround atlas (no JPEG chroma blur)
+    const ATLAS_URL = "./assets/atlas_hd.png";
+    const ATLAS_COLS = 4;
+    const ATLAS_ROWS = 4;
+    const ATLAS_CELL_W = 280;
+    const ATLAS_CELL_H = 408;
+
+    // =========================================================================
+    // 2. THREE.JS SCENE, FIXED SHOWROOM CAMERA & RENDERER SETUP
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xF3EEE7);
+    scene.fog = new THREE.Fog(0xF3EEE7, 13, 28);
+
+    const camera = new THREE.PerspectiveCamera(
+      window.innerWidth < 640 ? 44 : 33,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    container.appendChild(renderer.domElement);
+
+    // Procedural PMREM studio environment so brushed brass & wood reflect soft studio panels
+    (function buildStudioEnvironment() {
+      const envCanvas = document.createElement('canvas');
+      envCanvas.width = 512;
+      envCanvas.height = 256;
+      const ctx = envCanvas.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0.0, '#FFFDF9');
+      g.addColorStop(0.45, '#EAE2D7');
+      g.addColorStop(0.55, '#CFC4B5');
+      g.addColorStop(1.0, '#B9AD9E');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.fillStyle = 'rgba(255,253,248,0.92)';
+      ctx.fillRect(60, 28, 120, 62);
+      ctx.fillRect(320, 22, 130, 58);
+      ctx.fillStyle = 'rgba(255,248,236,0.65)';
+      ctx.fillRect(205, 58, 90, 95);
+      ctx.fillStyle = 'rgba(72,62,52,0.45)';
+      ctx.fillRect(0, 122, 512, 12);
+      ctx.fillRect(184, 0, 16, 256);
+      ctx.fillRect(300, 0, 14, 256);
+
+      const envTex = new THREE.CanvasTexture(envCanvas);
+      envTex.mapping = THREE.EquirectangularReflectionMapping;
+      envTex.encoding = THREE.sRGBEncoding;
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      scene.environment = pmrem.fromEquirectangular(envTex).texture;
+      envTex.dispose();
+      pmrem.dispose();
+    })();
+
+    // =========================================================================
+    // 3. STUDIO LIGHTING
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0xFFFDF9, 0xD9CFC2, 0.88);
+    hemiLight.position.set(0, 10, 0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xFFF7EC, 1.05);
+    keyLight.position.set(4.5, 7.8, 5.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 22;
+    keyLight.shadow.camera.left = -6;
+    keyLight.shadow.camera.right = 6;
+    keyLight.shadow.camera.top = 5;
+    keyLight.shadow.camera.bottom = -2;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.radius = 3;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xE8EEF6, 0.44);
+    fillLight.position.set(-5.0, 3.8, 3.0);
+    scene.add(fillLight);
+
+    const focusSpotLight = new THREE.PointLight(0xFFF5E5, 0.72, 6.5);
+    focusSpotLight.position.set(-1.5 * RACK_SPACING, 2.72, 1.15);
+    scene.add(focusSpotLight);
+
+    // =========================================================================
+    // 4. PROCEDURAL TEXTURES, TRAVERTINE PLINTH & FIXED BRUSHED-BRASS RACK
+    // =========================================================================
+    function createTravertineTexture(isBump = false) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isBump ? '#9A9A9A' : '#EBE4D8';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 140; i++) {
+        const y = Math.random() * 512;
+        const h = 1 + Math.random() * 6;
+        const alpha = 0.04 + Math.random() * 0.09;
+        const shade = Math.random() > 0.45;
+        ctx.fillStyle = isBump
+          ? (shade ? `rgba(215,215,215,${alpha})` : `rgba(80,80,80,${alpha})`)
+          : (shade ? `rgba(255,252,246,${alpha * 1.4})` : `rgba(176,162,143,${alpha})`);
+        ctx.fillRect(0, y, 512, h);
+      }
+      for (let i = 0; i < 520; i++) {
+        ctx.fillStyle = isBump ? 'rgba(45,45,45,0.28)' : 'rgba(154,139,120,0.16)';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 14, 0.8 + Math.random() * 2.2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 1);
+      if (!isBump) tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createOakTexture(isBump = false) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = isBump ? '#808080' : '#B99268';
+      ctx.fillRect(0, 0, 512, 256);
+      for (let y = 0; y < 256; y += 2) {
+        const wave = Math.sin(y * 0.14) * 0.5 + 0.5;
+        const alpha = 0.06 + wave * 0.12;
+        ctx.fillStyle = isBump
+          ? (y % 4 === 0 ? `rgba(210,210,210,${alpha})` : `rgba(60,60,60,${alpha})`)
+          : (y % 6 === 0 ? `rgba(128,92,58,${alpha})` : `rgba(216,184,142,${alpha * 0.85})`);
+        ctx.fillRect(0, y, 512, 2);
+      }
+      for (let i = 0; i < 45; i++) {
+        ctx.strokeStyle = isBump ? 'rgba(55,55,55,0.22)' : 'rgba(104,72,42,0.18)';
+        ctx.lineWidth = 0.8 + Math.random() * 1.4;
+        ctx.beginPath();
+        const sy = Math.random() * 256;
+        ctx.moveTo(0, sy);
+        ctx.bezierCurveTo(170, sy + (Math.random() - 0.5) * 14, 340, sy + (Math.random() - 0.5) * 14, 512, sy + (Math.random() - 0.5) * 8);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2.5, 1);
+      if (!isBump) tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createMicroCementTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#EFEAE2';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 1600; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,253,249,0.045)' : 'rgba(182,170,156,0.038)';
+        ctx.beginPath();
+        ctx.arc(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 8);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createSoftGlowTexture(r, g, b, innerA = 0.28) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(128, 128, 4, 128, 128, 124);
+      grad.addColorStop(0.0, `rgba(${r},${g},${b},${innerA})`);
+      grad.addColorStop(0.45, `rgba(${r},${g},${b},${innerA * 0.42})`);
+      grad.addColorStop(1.0, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const rackSpan = RACK_SPACING * 3 + 1.92;
+    const halfSpan = rackSpan / 2;
+
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xD2B587,
+      metalness: 0.90,
+      roughness: 0.23,
+      envMapIntensity: 1.25
+    });
+
+    const darkBrassMat = new THREE.MeshStandardMaterial({
+      color: 0x8F7652,
+      metalness: 0.85,
+      roughness: 0.34,
+      envMapIntensity: 1.0
+    });
+
+    const oakMat = new THREE.MeshStandardMaterial({
+      map: createOakTexture(false),
+      bumpMap: createOakTexture(true),
+      bumpScale: 0.008,
+      metalness: 0.04,
+      roughness: 0.56
+    });
+
+    const hangerWoodMat = new THREE.MeshStandardMaterial({
+      color: 0xB48E63,
+      metalness: 0.05,
+      roughness: 0.48
+    });
+
+    const travertineMat = new THREE.MeshStandardMaterial({
+      map: createTravertineTexture(false),
+      bumpMap: createTravertineTexture(true),
+      bumpScale: 0.014,
+      roughness: 0.78,
+      metalness: 0.02
+    });
+
+    const shadowGapMat = new THREE.MeshStandardMaterial({
+      color: 0x4E463D,
+      roughness: 0.85,
+      metalness: 0.2
+    });
+
+    // Micro-cement studio floor
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 42),
+      new THREE.MeshStandardMaterial({ map: createMicroCementTexture(), roughness: 0.90, metalness: 0.0 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Back wall + arched boutique alcove framing all 4 dresses cleanly
+    const backWall = new THREE.Mesh(
+      new THREE.PlaneGeometry(38, 16),
+      new THREE.MeshStandardMaterial({ color: 0xF5F0E8, roughness: 0.96, metalness: 0.0 })
+    );
+    backWall.position.set(0, 8.0, -2.55);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    const baseboard = new THREE.Mesh(
+      new THREE.BoxGeometry(38, 0.16, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0xE6DFD4, roughness: 0.88 })
+    );
+    baseboard.position.set(0, 0.08, -2.52);
+    scene.add(baseboard);
+
+    (function buildArchAlcove() {
+      const w = rackSpan + 1.45;
+      const h = 3.85;
+      const archR = 0.65;
+      const shape = new THREE.Shape();
+      shape.moveTo(-w / 2 - 0.5, 0);
+      shape.lineTo(-w / 2 - 0.5, h + 1.0);
+      shape.lineTo(w / 2 + 0.5, h + 1.0);
+      shape.lineTo(w / 2 + 0.5, 0);
+      shape.lineTo(w / 2, 0);
+      shape.lineTo(w / 2, h - archR);
+      shape.quadraticCurveTo(w / 2, h, w / 2 - archR, h);
+      shape.lineTo(-w / 2 + archR, h);
+      shape.quadraticCurveTo(-w / 2, h, -w / 2, h - archR);
+      shape.lineTo(-w / 2, 0);
+      shape.closePath();
+
+      const trimGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.02,
+        bevelSegments: 2
+      });
+      const trimMesh = new THREE.Mesh(trimGeo, new THREE.MeshStandardMaterial({ color: 0xF0EAE1, roughness: 0.92 }));
+      trimMesh.position.set(0, 0, -2.53);
+      trimMesh.receiveShadow = true;
+      scene.add(trimMesh);
+
+      const wallGlowTex = createSoftGlowTexture(255, 244, 224, 0.42);
+      DRESSES.forEach((_, idx) => {
+        const glow = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.75, 2.75),
+          new THREE.MeshBasicMaterial({ map: wallGlowTex, transparent: true, depthWrite: false })
+        );
+        glow.position.set((idx - 1.5) * RACK_SPACING, 2.08, -2.40);
+        scene.add(glow);
+      });
+    })();
+
+    // Travertine plinth + AO floor shadow + brass inlay band
+    const plinthW = rackSpan + 0.72;
+    const plinthD = 1.24;
+    const plinthFloorAO = new THREE.Mesh(
+      new THREE.PlaneGeometry(plinthW + 1.15, plinthD + 1.05),
+      new THREE.MeshBasicMaterial({
+        map: createSoftGlowTexture(62, 52, 42, 0.24),
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    plinthFloorAO.rotation.x = -Math.PI / 2;
+    plinthFloorAO.position.set(0, 0.004, 0);
+    scene.add(plinthFloorAO);
+
+    const subBase = new THREE.Mesh(new THREE.BoxGeometry(plinthW - 0.14, 0.04, plinthD - 0.14), shadowGapMat);
+    subBase.position.set(0, 0.02, 0);
+    scene.add(subBase);
+
+    const plinthSlab = new THREE.Mesh(new THREE.BoxGeometry(plinthW, 0.16, plinthD), travertineMat);
+    plinthSlab.position.set(0, 0.12, 0);
+    plinthSlab.castShadow = true;
+    plinthSlab.receiveShadow = true;
+    scene.add(plinthSlab);
+
+    const brassTrimBand = new THREE.Mesh(new THREE.BoxGeometry(plinthW + 0.012, 0.014, plinthD + 0.012), brassMat);
+    brassTrimBand.position.set(0, 0.193, 0);
+    scene.add(brassTrimBand);
+
+    // Architectural Brushed-Brass Rack
+    const PLINTH_TOP_Y = 0.20;
+    const SHELF_Y = 0.35;
+
+    [-halfSpan, halfSpan].forEach(lx => {
+      const sled = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.024, 0.72), brassMat);
+      sled.position.set(lx, PLINTH_TOP_Y + 0.012, 0);
+      sled.castShadow = true;
+      sled.receiveShadow = true;
+      scene.add(sled);
+
+      [-0.31, 0.31].forEach(lz => {
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.014, 24), darkBrassMat);
+        pad.position.set(lx, PLINTH_TOP_Y + 0.007, lz);
+        scene.add(pad);
+      });
+
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.036, 28), brassMat);
+      flange.position.set(lx, PLINTH_TOP_Y + 0.032, 0);
+      flange.castShadow = true;
+      scene.add(flange);
+
+      const lowerSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.034, 0.09, 24), darkBrassMat);
+      lowerSleeve.position.set(lx, SHELF_Y, 0);
+      scene.add(lowerSleeve);
+
+      const colH = RACK_TOP_Y - PLINTH_TOP_Y;
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, colH, 24), brassMat);
+      column.position.set(lx, PLINTH_TOP_Y + colH / 2, 0);
+      column.castShadow = true;
+      scene.add(column);
+
+      const teeHub = new THREE.Mesh(new THREE.SphereGeometry(0.035, 22, 18), brassMat);
+      teeHub.position.set(lx, RACK_TOP_Y, 0);
+      teeHub.castShadow = true;
+      scene.add(teeHub);
+
+      const teeVert = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.09, 22), darkBrassMat);
+      teeVert.position.set(lx, RACK_TOP_Y - 0.042, 0);
+      scene.add(teeVert);
+
+      const topFinial = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.031, 0.024, 24), darkBrassMat);
+      topFinial.position.set(lx, RACK_TOP_Y + 0.042, 0);
+      scene.add(topFinial);
+    });
+
+    const railOverhang = 0.16;
+    const totalRailLen = rackSpan + railOverhang * 2;
+    const topRail = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, totalRailLen, 28), brassMat);
+    topRail.rotation.z = Math.PI / 2;
+    topRail.position.set(0, RACK_TOP_Y, 0);
+    topRail.castShadow = true;
+    scene.add(topRail);
+
+    [-1, 1].forEach(side => {
+      const endCap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.036, 24), darkBrassMat);
+      endCap.rotation.z = Math.PI / 2;
+      endCap.position.set(side * (totalRailLen / 2 + 0.01), RACK_TOP_Y, 0);
+      endCap.castShadow = true;
+      scene.add(endCap);
+    });
+
+    [-0.21, 0.21].forEach(rz => {
+      const lowerBar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, rackSpan, 18), brassMat);
+      lowerBar.rotation.z = Math.PI / 2;
+      lowerBar.position.set(0, SHELF_Y - 0.015, rz);
+      lowerBar.castShadow = true;
+      scene.add(lowerBar);
+    });
+
+    const oakShelf = new THREE.Mesh(new THREE.BoxGeometry(rackSpan - 0.10, 0.036, 0.56), oakMat);
+    oakShelf.position.set(0, SHELF_Y + 0.015, 0);
+    oakShelf.castShadow = true;
+    oakShelf.receiveShadow = true;
+    scene.add(oakShelf);
+
+    [-halfSpan, halfSpan].forEach(lx => {
+      const crossBrace = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.022, 0.46), darkBrassMat);
+      crossBrace.position.set(lx, SHELF_Y - 0.015, 0);
+      scene.add(crossBrace);
+    });
+
+    // =========================================================================
+    // 5. CRISP 6-ANGLE SPINNING DRESSES ON SWIVEL BRASS HANGERS
+    // =========================================================================
+    const dressSpriteControllers = [];
+    const softShadowTex = createSoftGlowTexture(54, 46, 38, 0.22);
+    const focusRingTex = createSoftGlowTexture(210, 182, 134, 0.40);
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    let loadedAtlasImg = null;
+
+    // Load lossless PNG atlas directly into a sharp WebGL texture
+    function loadCrispAtlas() {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedAtlasImg = img;
+          const tex = new THREE.Texture(img);
+          tex.encoding = THREE.sRGBEncoding;
+          tex.generateMipmaps = false;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.anisotropy = maxAniso;
+          tex.needsUpdate = true;
+          resolve(tex);
+        };
+        img.onerror = () => resolve(null);
+        img.src = ATLAS_URL;
+      });
+    }
+
+    function setPlaneAtlasCell(geo, rowIdx, colIdx) {
+      const uvs = geo.attributes.uv;
+      const cellU = 1 / ATLAS_COLS;
+      const cellV = 1 / ATLAS_ROWS;
+      const padU = 0.8 / (ATLAS_COLS * ATLAS_CELL_W);
+      const padV = 0.8 / (ATLAS_ROWS * ATLAS_CELL_H);
+      const u0 = colIdx * cellU + padU;
+      const u1 = (colIdx + 1) * cellU - padU;
+      const v0 = (ATLAS_ROWS - 1 - rowIdx) * cellV + padV;
+      const v1 = (ATLAS_ROWS - rowIdx) * cellV - padV;
+      uvs.setXY(0, u0, v1);
+      uvs.setXY(1, u1, v1);
+      uvs.setXY(2, u0, v0);
+      uvs.setXY(3, u1, v0);
+      uvs.needsUpdate = true;
+    }
+
+    function createBoutiqueHanger(isWideStrap = false) {
+      const fixedHook = new THREE.Group();
+      const hookCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -0.095, 0),
+        new THREE.Vector3(0, -0.036, 0),
+        new THREE.Vector3(0, -0.012, 0.028),
+        new THREE.Vector3(0, 0.025, 0.022),
+        new THREE.Vector3(0, 0.032, -0.012),
+        new THREE.Vector3(0, 0.008, -0.030)
+      ]);
+      const hook = new THREE.Mesh(new THREE.TubeGeometry(hookCurve, 26, 0.0068, 10, false), brassMat);
+      hook.castShadow = true;
+      fixedHook.add(hook);
+
+      const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.032, 18), darkBrassMat);
+      ferrule.position.set(0, -0.108, 0);
+      fixedHook.add(ferrule);
+
+      const swivelBar = new THREE.Group();
+      const shoulderW = isWideStrap ? 0.44 : 0.40;
+      const barCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-shoulderW / 2, -0.205, -0.018),
+        new THREE.Vector3(-shoulderW * 0.25, -0.155, -0.018),
+        new THREE.Vector3(0, -0.125, -0.016),
+        new THREE.Vector3(shoulderW * 0.25, -0.155, -0.018),
+        new THREE.Vector3(shoulderW / 2, -0.205, -0.018)
+      ]);
+      const barGeo = new THREE.TubeGeometry(barCurve, 24, 0.012, 10, false);
+      barGeo.scale(1, 1.35, 0.65);
+      const bar = new THREE.Mesh(barGeo, hangerWoodMat);
+      bar.castShadow = true;
+      swivelBar.add(bar);
+
+      return { fixedHook, swivelBar };
+    }
+
+    // Verified 4-view HD turnaround stops: col 0=FRONT(0°), col 2=LEFT(+90°), col 1=BACK(±180°), col 3=RIGHT(-90°)
+    const TURNTABLE_STOPS = [
+      { col: 0, angle: 0 },
+      { col: 2, angle: Math.PI * 0.5 },
+      { col: 1, angle: Math.PI },
+      { col: 1, angle: -Math.PI },
+      { col: 3, angle: -Math.PI * 0.5 }
+    ];
+
+    function resolveSharpAngle(rawYaw) {
+      // Wrap yaw cleanly to [-PI, PI]
+      let yaw = ((rawYaw + Math.PI) % (Math.PI * 2));
+      if (yaw < 0) yaw += Math.PI * 2;
+      yaw -= Math.PI;
+
+      // Sort nearest 2 unique views for silky 45° transition crossfade
+      let best = TURNTABLE_STOPS[0];
+      let bestDiff = Infinity;
+      for (let i = 0; i < TURNTABLE_STOPS.length; i++) {
+        const diff = Math.abs(yaw - TURNTABLE_STOPS[i].angle);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          best = TURNTABLE_STOPS[i];
+        }
+      }
+      let second = TURNTABLE_STOPS[0];
+      let secondDiff = Infinity;
+      for (let i = 0; i < TURNTABLE_STOPS.length; i++) {
+        if (TURNTABLE_STOPS[i].col === best.col) continue;
+        const diff = Math.abs(yaw - TURNTABLE_STOPS[i].angle);
+        if (diff < secondDiff) {
+          secondDiff = diff;
+          second = TURNTABLE_STOPS[i];
+        }
+      }
+
+      // Signed angular offset from best canonical angle (drives smooth 3D Y-turn perspective!)
+      let delta = best.angle - yaw;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      const tilt = THREE.MathUtils.clamp(delta, -0.785, 0.785) * 0.44;
+
+      // Tight smoothstep crossfade ONLY in the narrow middle band [0.34..0.5] around ±45° / ±135° seams
+      // At main views (FRONT/LEFT/BACK/RIGHT) blend=0 -> 100% razor-sharp native HD single photo!
+      const ratio = bestDiff / Math.max(0.001, bestDiff + secondDiff);
+      let blend = 0;
+      if (ratio > 0.34) {
+        const t = Math.min(1, (ratio - 0.34) / 0.16);
+        blend = t * t * (3 - 2 * t) * 0.5;
+      }
+
+      return { col: best.col, colB: second.col, blend, tilt };
+    }
+
+    function buildDressGroup(data, idx) {
+      const group = new THREE.Group();
+      const xPos = (idx - 1.5) * RACK_SPACING;
+      group.position.set(xPos, RACK_TOP_Y, 0);
+      group.userData = { index: idx, baseX: xPos, phase: idx * 1.15 };
+
+      const isWideStrap = data.silhouette === 'blue-tweed';
+      const { fixedHook, swivelBar } = createBoutiqueHanger(isWideStrap);
+      group.add(fixedHook);
+
+      const pivot = new THREE.Group();
+      pivot.add(swivelBar);
+
+      const planeH = 1.88;
+      const planeW = planeH * (ATLAS_CELL_W / ATLAS_CELL_H);
+      // Cell has 11/236 top margin; align top collar right on hanger shoulders
+      const spriteCenterY = -0.15 + (12 / ATLAS_CELL_H) * planeH - planeH / 2;
+
+      const mat = new THREE.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: true,
+        alphaTest: 0.04,
+        toneMapped: false,
+        color: 0xFFFFFF
+      });
+
+      const geo = new THREE.PlaneGeometry(planeW, planeH);
+      setPlaneAtlasCell(geo, idx, 0);
+
+      const sprite = new THREE.Mesh(geo, mat);
+      sprite.position.set(0, spriteCenterY, 0.004);
+      sprite.renderOrder = 10;
+      sprite.userData.dressIndex = idx;
+      pivot.add(sprite);
+      hitMeshes.push(sprite);
+
+      group.add(pivot);
+
+      const shelfLocalY = -(RACK_TOP_Y - SHELF_Y) + 0.036;
+      const contactShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.95, 0.50),
+        new THREE.MeshBasicMaterial({ map: softShadowTex, transparent: true, depthWrite: false })
+      );
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.set(0, shelfLocalY, 0);
+      group.add(contactShadow);
+
+      const focusGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.22, 0.56),
+        new THREE.MeshBasicMaterial({ map: focusRingTex, transparent: true, opacity: 0, depthWrite: false })
+      );
+      focusGlow.rotation.x = -Math.PI / 2;
+      focusGlow.position.set(0, shelfLocalY + 0.002, 0);
+      group.add(focusGlow);
+
+      scene.add(group);
+
+      dressSpriteControllers.push({
+        group,
+        pivot,
+        rowIdx: idx,
+        geo,
+        mat,
+        focusGlow,
+        lastCol: 0,
+        spinYaw: 0,
+        spinVel: 0,
+        swingAngle: 0,
+        swingVel: 0,
+        pitchAngle: 0,
+        pitchVel: 0,
+        hoverAmt: 0,
+        tintVal: idx === 0 ? 1.0 : 0.93
+      });
+
+      return group;
+    }
+
+    DRESSES.forEach((dress, idx) => {
+      dressGroups.push(buildDressGroup(dress, idx));
+    });
+
+    // =========================================================================
+    // 6. FIXED CAMERA FRAMING (Always fits all 4 dresses cleanly on rack)
+    // =========================================================================
+    function applyFixedCameraFraming() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w < 640;
+      camera.fov = isMobile ? 44 : 33;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const halfSpanW = (rackSpan + 1.1) / 2;
+      const halfSpanH = isMobile ? 2.45 : 1.92;
+      const distW = halfSpanW / (Math.tan(fovRad / 2) * camera.aspect);
+      const distH = halfSpanH / Math.tan(fovRad / 2);
+      const camZ = Math.max(distW, distH);
+
+      camera.position.set(0, 1.56, camZ);
+      camera.lookAt(0, 1.46, 0);
+      renderer.setSize(w, h);
+    }
+    applyFixedCameraFraming();
+
+    // =========================================================================
+    // 7. UI SYNC (Card hidden by default; opens ONLY on clicking a dress)
+    // =========================================================================
+    const productCard = document.getElementById('product-card');
+
+    function updateProductUI(idx) {
+      const d = DRESSES[idx];
+      const content = document.getElementById('detail-content');
+      content.classList.add('updating');
+      setTimeout(() => {
+        document.getElementById('dress-index').textContent = d.indexLabel;
+        document.getElementById('dress-tag').textContent = d.tag;
+        document.getElementById('dress-name').textContent = d.name;
+        document.getElementById('dress-price').textContent = d.price;
+        document.getElementById('dress-color-label').textContent = d.colorName;
+        document.getElementById('dress-desc').textContent = d.desc;
+        content.classList.remove('updating');
+      }, 120);
+
+      document.querySelectorAll('.swatch-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === idx);
+      });
+    }
+
+    // Dedicated Modal 360° Crisp Canvas Turntable
+    const detailCanvas = document.getElementById('detail-canvas');
+    const detailCtx = detailCanvas.getContext('2d');
+    const detailCanvasWrap = document.getElementById('detail-canvas-wrap');
+    let modalYaw = 0;
+    let modalYawVel = 0;
+    let modalTargetYaw = null;
+    let modalDragging = false;
+    let modalLastX = 0;
+    let modalLastSig = '';
+
+    function renderModalDressFrame(force = false) {
+      if (!loadedAtlasImg) return;
+      const { col, colB, blend, tilt } = resolveSharpAngle(modalYaw);
+      const sig = `${currentIndex}_${col}_${colB}_${Math.round(blend * 25)}`;
+      if (force || sig !== modalLastSig) {
+        detailCtx.clearRect(0, 0, detailCanvas.width, detailCanvas.height);
+        detailCtx.imageSmoothingEnabled = true;
+        detailCtx.imageSmoothingQuality = 'high';
+        detailCtx.globalAlpha = 1.0;
+        detailCtx.drawImage(
+          loadedAtlasImg,
+          col * ATLAS_CELL_W,
+          currentIndex * ATLAS_CELL_H,
+          ATLAS_CELL_W,
+          ATLAS_CELL_H,
+          0,
+          0,
+          detailCanvas.width,
+          detailCanvas.height
+        );
+        if (blend > 0.02 && colB !== col) {
+          detailCtx.globalAlpha = blend;
+          detailCtx.drawImage(
+            loadedAtlasImg,
+            colB * ATLAS_CELL_W,
+            currentIndex * ATLAS_CELL_H,
+            ATLAS_CELL_W,
+            ATLAS_CELL_H,
+            0,
+            0,
+            detailCanvas.width,
+            detailCanvas.height
+          );
+          detailCtx.globalAlpha = 1.0;
+        }
+        modalLastSig = sig;
+      }
+      // Smooth 3D perspective turn matching drag direction
+      const deg = (tilt * 180 / Math.PI) * 1.18;
+      detailCanvas.style.transform = `rotateY(${deg.toFixed(2)}deg)`;
+
+      // Sync quick angle chip highlight
+      document.querySelectorAll('.angle-chip').forEach(chip => {
+        const a = Number(chip.dataset.angle);
+        chip.classList.toggle('active', resolveSharpAngle(a).col === col);
+      });
+    }
+
+    detailCanvasWrap.addEventListener('pointerdown', (e) => {
+      modalDragging = true;
+      modalTargetYaw = null;
+      modalLastX = e.clientX;
+      modalYawVel = 0;
+      detailCanvasWrap.setPointerCapture(e.pointerId);
+    });
+    detailCanvasWrap.addEventListener('pointermove', (e) => {
+      if (!modalDragging) return;
+      const dx = e.clientX - modalLastX;
+      modalLastX = e.clientX;
+      const delta = -dx * 0.014;
+      modalYaw += delta;
+      modalYawVel = delta;
+      renderModalDressFrame();
+    });
+    detailCanvasWrap.addEventListener('pointerup', (e) => {
+      modalDragging = false;
+      try { detailCanvasWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+    detailCanvasWrap.addEventListener('pointercancel', () => { modalDragging = false; });
+
+    document.querySelectorAll('.angle-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        // Shortest-path smooth animated glide around 360° circle
+        const dest = Number(chip.dataset.angle);
+        let diff = ((dest - modalYaw + Math.PI) % (Math.PI * 2));
+        if (diff < 0) diff += Math.PI * 2;
+        diff -= Math.PI;
+        modalTargetYaw = modalYaw + diff;
+        modalYawVel = 0;
+      });
+    });
+
+    function openProductCard() {
+      isDetailOpen = true;
+      modalYaw = dressSpriteControllers[currentIndex].spinYaw || 0;
+      modalYawVel = 0;
+      modalTargetYaw = null;
+      renderModalDressFrame(true);
+      productCard.classList.remove('card-hidden');
+      // Replay smooth hero entrance animation
+      detailCanvas.style.animation = 'none';
+      void detailCanvas.offsetWidth;
+      detailCanvas.style.animation = '';
+    }
+
+    function closeProductCard() {
+      isDetailOpen = false;
+      productCard.classList.add('card-hidden');
+    }
+
+    function selectDress(idx, showCard = false) {
+      currentIndex = (idx + DRESSES.length) % DRESSES.length;
+      updateProductUI(currentIndex);
+      if (showCard) openProductCard();
+    }
+
+    // Initialize hoverTarget cleanly
+    dressSpriteControllers.forEach(c => { c.hoverTarget = 0; });
+    // Start with rack clean & card hidden!
+    selectDress(0, false);
+
+    // =========================================================================
+    // 8. INTERACTIVITY: Fixed Rack + Drag-to-Spin Selected Dress 360° + Click for Detail
+    // =========================================================================
+    document.getElementById('prev-btn').addEventListener('click', () => selectDress(currentIndex - 1, isDetailOpen));
+    document.getElementById('next-btn').addEventListener('click', () => selectDress(currentIndex + 1, isDetailOpen));
+    document.getElementById('modal-prev-btn').addEventListener('click', () => selectDress(currentIndex - 1, true));
+    document.getElementById('modal-next-btn').addEventListener('click', () => selectDress(currentIndex + 1, true));
+    document.getElementById('close-card-btn').addEventListener('click', closeProductCard);
+    productCard.addEventListener('click', (e) => {
+      if (e.target === productCard) closeProductCard();
+    });
+
+    document.querySelectorAll('.swatch-dot').forEach(dot => {
+      dot.addEventListener('click', () => selectDress(Number(dot.dataset.index), isDetailOpen));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') selectDress(currentIndex - 1, isDetailOpen);
+      if (e.key === 'ArrowRight') selectDress(currentIndex + 1, isDetailOpen);
+      if (e.key === 'Escape') closeProductCard();
+    });
+
+    document.querySelectorAll('.size-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        selectedSize = pill.dataset.size;
+        document.querySelectorAll('.size-pill').forEach(p => {
+          const active = p === pill;
+          p.className = active
+            ? 'size-pill w-9 h-9 rounded-full text-xs font-medium transition-all bg-[#2A2622] text-[#FAF8F5] shadow-sm'
+            : 'size-pill w-9 h-9 rounded-full text-xs font-medium transition-all bg-white/60 text-[#4A433C] border border-white/80 hover:bg-white';
+        });
+      });
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+      cartCount++;
+      const badge = document.getElementById('cart-count');
+      badge.textContent = cartCount;
+      badge.style.transform = 'scale(1.3)';
+      setTimeout(() => badge.style.transform = 'scale(1)', 220);
+      const d = DRESSES[currentIndex];
+      showToast(`Đã thêm ${d.name} (${selectedSize}) vào giỏ`);
+    });
+
+    document.getElementById('cart-btn').addEventListener('click', () => {
+      showToast(cartCount === 0 ? 'Giỏ hàng NẾP của bạn đang trống' : `Bạn có ${cartCount} thiết kế trong giỏ hàng`);
+    });
+
+    // Raycaster + Pointer Drag-to-Spin 360° directly on each dress (rack stays fixed!)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let isDragging = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let lastPointerX = 0;
+    let lastHoverX = 0;
+
+    function hitTestDress(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      return hits.length > 0 ? hits[0].object.userData.dressIndex : -1;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      pointerDownPos.x = e.clientX;
+      pointerDownPos.y = e.clientY;
+      lastPointerX = e.clientX;
+      renderer.domElement.setPointerCapture(e.pointerId);
+
+      // Dragging directly on a dress focuses that exact dress to spin immediately
+      const hitIdx = hitTestDress(e.clientX, e.clientY);
+      if (hitIdx >= 0 && hitIdx !== currentIndex) {
+        selectDress(hitIdx, isDetailOpen);
+      }
+      dressSpriteControllers[currentIndex].spinVel = 0;
+      renderer.domElement.style.cursor = 'grabbing';
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        const dx = e.clientX - lastPointerX;
+        lastPointerX = e.clientX;
+        const ctrl = dressSpriteControllers[currentIndex];
+        // Drag left -> turn dress front left (3/4 left); drag right -> turn dress front right (3/4 right)
+        const deltaYaw = -dx * 0.0135;
+        ctrl.spinYaw += deltaYaw;
+        ctrl.spinVel = deltaYaw;
+        return;
+      }
+      // Tactile boutique rack browsing: sweeping cursor across dresses swings them like real fabric on hangers!
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const moveDX = e.clientX - lastHoverX;
+      lastHoverX = e.clientX;
+      const clampedV = THREE.MathUtils.clamp(moveDX, -42, 42);
+
+      // Project cursor X onto the rack plane (z = 0)
+      pointer.x = ndcX;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const tPlane = (0 - raycaster.ray.origin.z) / (raycaster.ray.direction.z || -1);
+      const worldX = raycaster.ray.origin.x + raycaster.ray.direction.x * tPlane;
+      const worldY = raycaster.ray.origin.y + raycaster.ray.direction.y * tPlane;
+
+      const overRackY = worldY > 0.55 && worldY < 2.75;
+      dressSpriteControllers.forEach((ctrl, idx) => {
+        const distX = Math.abs(worldX - ctrl.group.position.x);
+        const inside = overRackY && distX < 0.72;
+        if (inside && Math.abs(clampedV) > 0.5) {
+          const proximity = 1 - distX / 0.72;
+          // Push garment in direction cursor sweeps (bottom swings opposite like a real hanging pendulum)
+          ctrl.swingVel += clampedV * 0.00058 * (0.45 + proximity * 0.9);
+          ctrl.pitchVel += Math.abs(clampedV) * 0.00022 * proximity;
+          // Gentle breeze ripple to adjacent dresses
+          if (idx > 0) dressSpriteControllers[idx - 1].swingVel += clampedV * 0.00014 * proximity;
+          if (idx < dressSpriteControllers.length - 1) dressSpriteControllers[idx + 1].swingVel += clampedV * 0.00014 * proximity;
+        }
+        ctrl.hoverTarget = inside ? 1 : 0;
+      });
+
+      const hitIdx = hitTestDress(e.clientX, e.clientY);
+      renderer.domElement.style.cursor = hitIdx >= 0 ? 'pointer' : 'grab';
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      const hitIdx = hitTestDress(e.clientX, e.clientY);
+      renderer.domElement.style.cursor = hitIdx >= 0 ? 'pointer' : 'grab';
+
+      // Click (not drag) -> open card on dress hit, or close card on empty background hit
+      if (dist <= 6) {
+        if (hitIdx >= 0) {
+          selectDress(hitIdx, true);
+        } else if (isDetailOpen) {
+          closeProductCard();
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+      dressSpriteControllers.forEach(c => { c.hoverTarget = 0; });
+    });
+
+    renderer.domElement.addEventListener('pointercancel', () => {
+      isDragging = false;
+      renderer.domElement.style.cursor = 'grab';
+    });
+
+    window.addEventListener('resize', applyFixedCameraFraming);
+
+    // =========================================================================
+    // 8B. AI VIRTUAL TRY-ON (Gemini 3.1 Flash Image — Image-to-Image)
+    // =========================================================================
+    const tryonModal = document.getElementById('tryon-modal');
+    const tryonFileInput = document.getElementById('tryon-file-input');
+    const tryonUploadPreview = document.getElementById('tryon-upload-preview');
+    const tryonUploadPlaceholder = document.getElementById('tryon-upload-placeholder');
+    const tryonResultImg = document.getElementById('tryon-result-img');
+    const tryonResultIdle = document.getElementById('tryon-result-idle');
+    const tryonResultLoading = document.getElementById('tryon-result-loading');
+    const tryonGenerateBtn = document.getElementById('tryon-generate-btn');
+    const tryonDownloadBtn = document.getElementById('tryon-download-btn');
+    const tryonError = document.getElementById('tryon-error');
+    const tryonDressLabel = document.getElementById('tryon-dress-label');
+
+    let uploadedBase64 = null;
+    let uploadedMimeType = 'image/jpeg';
+
+    function openTryonModal() {
+      const d = DRESSES[currentIndex];
+      tryonDressLabel.textContent = `${d.name} (${d.colorName})`;
+      tryonError.classList.add('hidden');
+      tryonModal.classList.add('open');
+    }
+
+    function closeTryonModal() {
+      tryonModal.classList.remove('open');
+    }
+
+    document.getElementById('open-tryon-btn').addEventListener('click', openTryonModal);
+    document.getElementById('close-tryon-btn').addEventListener('click', closeTryonModal);
+    tryonModal.addEventListener('click', (e) => {
+      if (e.target === tryonModal) closeTryonModal();
+    });
+
+    function handleTryonFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        tryonError.textContent = 'Vui lòng chọn tệp hình ảnh hợp lệ (JPG, PNG, WebP).';
+        tryonError.classList.remove('hidden');
+        return;
+      }
+      tryonError.classList.add('hidden');
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // Compress photo on-device (max 1024px JPEG) for fast 4G upload & Gemini speed
+          const maxSide = 1024;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const compressedUrl = c.toDataURL('image/jpeg', 0.86);
+          uploadedMimeType = 'image/jpeg';
+          uploadedBase64 = compressedUrl.split(',')[1];
+          tryonUploadPreview.src = compressedUrl;
+          tryonUploadPreview.classList.remove('hidden');
+          tryonUploadPlaceholder.classList.add('hidden');
+          tryonGenerateBtn.disabled = false;
+        };
+        img.onerror = () => {
+          tryonError.textContent = 'Không thể đọc tệp ảnh này. Vui lòng thử ảnh JPG hoặc PNG khác.';
+          tryonError.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    tryonFileInput.addEventListener('change', (e) => handleTryonFile(e.target.files[0]));
+
+    document.getElementById('tryon-reset-btn').addEventListener('click', () => {
+      uploadedBase64 = null;
+      tryonFileInput.value = '';
+      tryonUploadPreview.classList.add('hidden');
+      tryonUploadPlaceholder.classList.remove('hidden');
+      tryonResultImg.classList.add('hidden');
+      tryonResultIdle.classList.remove('hidden');
+      tryonResultLoading.classList.add('hidden');
+      tryonDownloadBtn.classList.add('hidden');
+      tryonError.classList.add('hidden');
+      tryonGenerateBtn.disabled = true;
+    });
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if (attempt === maxRetries) return res;
+        await new Promise((r) => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    // Same-origin on Vercel; automatically points to Vercel API if opened via GitHub Pages domain
+    const TRYON_API_URL = location.hostname === 'tunglamvu.io.vn' || location.hostname === 'www.tunglamvu.io.vn'
+      ? 'https://tunglamvu-website.vercel.app/api/tryon'
+      : '/api/tryon';
+    let tryonCooldownUntil = 0;
+
+    tryonGenerateBtn.addEventListener('click', async () => {
+      if (!uploadedBase64) return;
+      const now = Date.now();
+      if (now < tryonCooldownUntil) {
+        const waitSec = Math.ceil((tryonCooldownUntil - now) / 1000);
+        tryonError.textContent = `Vui lòng đợi ${waitSec} giây trước khi tạo ảnh tiếp theo.`;
+        tryonError.classList.remove('hidden');
+        return;
+      }
+      const d = DRESSES[currentIndex];
+
+      tryonError.classList.add('hidden');
+      tryonResultIdle.classList.add('hidden');
+      tryonResultImg.classList.add('hidden');
+      tryonDownloadBtn.classList.add('hidden');
+      tryonResultLoading.classList.remove('hidden');
+      tryonResultLoading.classList.add('flex');
+      tryonGenerateBtn.disabled = true;
+
+      try {
+        const response = await fetch(TRYON_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            personBase64: uploadedBase64,
+            personMime: uploadedMimeType,
+            dressId: d.id
+          })
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && result.data) {
+          const mime = result.mimeType || 'image/png';
+          const outUrl = `data:${mime};base64,${result.data}`;
+          tryonResultImg.src = outUrl;
+          tryonResultImg.classList.remove('hidden');
+          tryonDownloadBtn.href = outUrl;
+          tryonDownloadBtn.download = `nep-${d.id}-tryon.png`;
+          tryonDownloadBtn.classList.remove('hidden');
+          tryonCooldownUntil = Date.now() + 10000;
+          showToast('Đã tạo ảnh mặc thử thành công!');
+        } else {
+          tryonResultIdle.classList.remove('hidden');
+          tryonError.textContent = result.error || 'Không thể tạo ảnh mặc thử lúc này. Vui lòng thử lại với ảnh rõ mặt hơn.';
+          tryonError.classList.remove('hidden');
+        }
+      } catch (err) {
+        tryonResultIdle.classList.remove('hidden');
+        tryonError.textContent = 'Không thể kết nối máy chủ NẾP AI. Vui lòng kiểm tra mạng và thử lại.';
+        tryonError.classList.remove('hidden');
+      } finally {
+        tryonResultLoading.classList.add('hidden');
+        tryonResultLoading.classList.remove('flex');
+        tryonGenerateBtn.disabled = !uploadedBase64;
+      }
+    });
+
+    // =========================================================================
+    // 9. ANIMATION LOOP (Crisp 6-Angle Spin + Gentle Silk Sway on Fixed Rack)
+    // =========================================================================
+    const clock = new THREE.Clock();
+    const tmpTint = new THREE.Color();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      dressSpriteControllers.forEach((ctrl, idx) => {
+        const isSelected = idx === currentIndex;
+        const g = ctrl.group;
+
+        // Smooth spin inertia after releasing drag
+        if (!(isDragging && isSelected)) {
+          ctrl.spinYaw += ctrl.spinVel;
+          ctrl.spinVel *= 0.90;
+          if (Math.abs(ctrl.spinVel) < 0.0002) ctrl.spinVel = 0;
+        }
+
+        // Damped spring-pendulum physics (reacts naturally to mouse brushing across rack!)
+        const stiffness = 0.042;
+        const damping = 0.885;
+        ctrl.swingVel += -ctrl.swingAngle * stiffness;
+        ctrl.swingVel *= damping;
+        ctrl.swingAngle = THREE.MathUtils.clamp(ctrl.swingAngle + ctrl.swingVel, -0.22, 0.22);
+
+        ctrl.pitchVel += -ctrl.pitchAngle * 0.05;
+        ctrl.pitchVel *= 0.86;
+        ctrl.pitchAngle = THREE.MathUtils.clamp(ctrl.pitchAngle + ctrl.pitchVel, -0.06, 0.08);
+
+        // Subtle ambient breathing sway + interactive mouse-brush swing
+        const ambientSway = Math.sin(t * (isSelected ? 1.0 : 0.76) + g.userData.phase) * 0.009;
+        ctrl.pivot.rotation.z = ambientSway + ctrl.swingAngle;
+        ctrl.pivot.rotation.x = ctrl.pitchAngle;
+
+        // Smooth hover lift/scale when browsing dresses on the rack
+        const hTarget = ctrl.hoverTarget || 0;
+        ctrl.hoverAmt += (hTarget - ctrl.hoverAmt) * 0.14;
+        const s = 1 + ctrl.hoverAmt * 0.032;
+        ctrl.pivot.scale.set(s, s, 1);
+
+        // Crisp single-sprite 6-angle selection + subtle 3D parallax tilt (zero blur/ghosting!)
+        const { col, tilt } = resolveSharpAngle(ctrl.spinYaw);
+        if (col !== ctrl.lastCol) {
+          setPlaneAtlasCell(ctrl.geo, ctrl.rowIdx, col);
+          ctrl.lastCol = col;
+        }
+        ctrl.pivot.rotation.y = tilt;
+
+        // Highlight active dress softly without muddying cream fabrics
+        const targetTint = isSelected ? 1.0 : 0.92;
+        ctrl.tintVal += (targetTint - ctrl.tintVal) * 0.1;
+        tmpTint.setRGB(ctrl.tintVal, ctrl.tintVal * 0.997, ctrl.tintVal * 0.990);
+        ctrl.mat.color.copy(tmpTint);
+
+        const targetGlow = isSelected ? 0.95 : 0.0;
+        ctrl.focusGlow.material.opacity += (targetGlow - ctrl.focusGlow.material.opacity) * 0.1;
+      });
+
+      // Dedicated modal 360° smooth glide (angle chips) + silky spin inertia
+      if (isDetailOpen && !modalDragging) {
+        if (modalTargetYaw !== null) {
+          const step = (modalTargetYaw - modalYaw) * 0.14;
+          modalYaw += step;
+          if (Math.abs(modalTargetYaw - modalYaw) < 0.004) {
+            modalYaw = modalTargetYaw;
+            modalTargetYaw = null;
+          }
+          renderModalDressFrame();
+        } else if (Math.abs(modalYawVel) > 0.0002) {
+          modalYaw += modalYawVel;
+          modalYawVel *= 0.91;
+          renderModalDressFrame();
+        }
+      }
+
+      const spotTargetX = (currentIndex - 1.5) * RACK_SPACING;
+      focusSpotLight.position.x += (spotTargetX - focusSpotLight.position.x) * 0.08;
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', async () => {
+      const tex = await loadCrispAtlas();
+      if (tex) {
+        dressSpriteControllers.forEach(ctrl => {
+          ctrl.mat.map = tex;
+          ctrl.mat.needsUpdate = true;
+        });
+      }
+      animate();
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 320);
+    });
+  </script>
+</body>
+</html>
