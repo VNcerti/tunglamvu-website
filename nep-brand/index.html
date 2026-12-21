@@ -381,7 +381,7 @@
           <path d="M12 3a9 9 0 1 0 9 9" stroke-linecap="round"/>
           <path d="M12 7v5l3 2" stroke-linecap="round"/>
         </svg>
-        <span>Lướt chuột để đung đưa váy · Bấm vào váy để mở trang chi tiết</span>
+        <span>Lướt để đung đưa · Kéo váy xoay 360° · Kéo nền/cuộn để trượt kệ</span>
       </div>
 
       <button id="cart-btn" class="glass-btn relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full text-[#2A2622]" aria-label="Giỏ hàng">
@@ -414,8 +414,8 @@
   </button>
 
   <!-- Subtle Mobile-Only Hint Above Bottom Swatch Bar -->
-  <div class="sm:hidden fixed bottom-[76px] left-1/2 -translate-x-1/2 z-20 pointer-events-none glass-panel rounded-full px-3.5 py-1.5 text-[10.5px] text-[#6E665D] whitespace-nowrap">
-    Chạm vào váy để xem chi tiết
+  <div class="sm:hidden fixed bottom-[76px] left-1/2 -translate-x-1/2 z-20 pointer-events-none glass-panel rounded-full px-3.5 py-1.5 text-[10px] text-[#6E665D] whitespace-nowrap">
+    Vuốt ngang trượt kệ · Chạm váy xoay 360° & chi tiết
   </div>
 
   <!-- Bottom Center Color Swatch Indicator Pill (7 Dresses) -->
@@ -935,6 +935,7 @@
     const minCamX = -maxCamX;
     let camCurrentX = minCamX;
     let camTargetX = minCamX;
+    let camVelX = 0;
 
     const brassMat = new THREE.MeshStandardMaterial({
       color: 0xD2B587,
@@ -1538,6 +1539,7 @@
       currentIndex = (idx + DRESSES.length) % DRESSES.length;
       const dressX = (currentIndex - rackCenterOffset) * RACK_SPACING;
       camTargetX = THREE.MathUtils.clamp(dressX, minCamX, maxCamX);
+      camVelX = 0;
       updateProductUI(currentIndex);
       if (showCard) openProductCard();
     }
@@ -1604,13 +1606,23 @@
       showToast(cartCount === 0 ? 'Giỏ hàng NẾP của bạn đang trống' : `Bạn có ${cartCount} thiết kế trong giỏ hàng`);
     });
 
-    // Raycaster + Pointer Drag-to-Spin 360° directly on each dress (rack stays fixed!)
+    // Raycaster + Conflict-Free Gesture Router:
+    // - Desktop: drag directly on a dress -> spin THAT dress 360°; drag empty space or wheel/trackpad -> slide rack!
+    // - Mobile touch: swipe horizontally anywhere -> slide long rack smoothly; tap a dress -> open HD 360° modal!
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let isDragging = false;
+    let dragMode = null; // 'rack' | 'spin'
+    let dragDressIdx = -1;
     let pointerDownPos = { x: 0, y: 0 };
     let lastPointerX = 0;
     let lastHoverX = 0;
+
+    function getRackDragScale() {
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const visibleW = 2 * Math.tan(fovRad / 2) * camera.position.z * camera.aspect;
+      return visibleW / Math.max(1, window.innerWidth);
+    }
 
     function hitTestDress(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -1622,33 +1634,55 @@
     }
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (isDetailOpen) return;
       isDragging = true;
       pointerDownPos.x = e.clientX;
       pointerDownPos.y = e.clientY;
       lastPointerX = e.clientX;
       renderer.domElement.setPointerCapture(e.pointerId);
 
-      // Dragging directly on a dress focuses that exact dress to spin immediately
       const hitIdx = hitTestDress(e.clientX, e.clientY);
-      if (hitIdx >= 0 && hitIdx !== currentIndex) {
-        selectDress(hitIdx, isDetailOpen);
+      const isTouch = e.pointerType === 'touch';
+
+      // Touch swipes always slide the rack smoothly (no accidental spinning when browsing on phone!)
+      // Mouse drags on a dress spin that exact dress 360°; mouse drags on empty space slide the rack!
+      if (!isTouch && hitIdx >= 0) {
+        dragMode = 'spin';
+        dragDressIdx = hitIdx;
+        if (hitIdx !== currentIndex) selectDress(hitIdx, false);
+        dressSpriteControllers[dragDressIdx].spinVel = 0;
+      } else {
+        dragMode = 'rack';
+        dragDressIdx = hitIdx;
+        camVelX = 0;
       }
-      dressSpriteControllers[currentIndex].spinVel = 0;
       renderer.domElement.style.cursor = 'grabbing';
     });
 
     renderer.domElement.addEventListener('pointermove', (e) => {
+      if (isDetailOpen) return;
       if (isDragging) {
         const dx = e.clientX - lastPointerX;
         lastPointerX = e.clientX;
-        const ctrl = dressSpriteControllers[currentIndex];
-        // Drag left -> turn dress front left (3/4 left); drag right -> turn dress front right (3/4 right)
-        const deltaYaw = -dx * 0.0135;
-        ctrl.spinYaw += deltaYaw;
-        ctrl.spinVel = deltaYaw;
+        if (dragMode === 'spin' && dragDressIdx >= 0) {
+          const ctrl = dressSpriteControllers[dragDressIdx];
+          const deltaYaw = -dx * 0.013;
+          ctrl.spinYaw += deltaYaw;
+          ctrl.spinVel = ctrl.spinVel * 0.45 + deltaYaw * 0.55;
+        } else if (dragMode === 'rack') {
+          const shift = -dx * getRackDragScale() * 1.05;
+          camTargetX = THREE.MathUtils.clamp(camTargetX + shift, minCamX, maxCamX);
+          camVelX = camVelX * 0.45 + shift * 0.55;
+          // Gentle airflow sway as you glide past the dresses along the rail
+          const swayPush = THREE.MathUtils.clamp(dx, -28, 28) * 0.00018;
+          dressSpriteControllers.forEach((ctrl) => {
+            ctrl.swingVel += swayPush;
+          });
+        }
         return;
       }
-      // Tactile boutique rack browsing: sweeping cursor across dresses swings them like real fabric on hangers!
+      // Tactile boutique rack browsing (mouse hover sweeps dresses like real fabric on hangers!)
+      if (e.pointerType !== 'mouse') return;
       const rect = renderer.domElement.getBoundingClientRect();
       const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const moveDX = e.clientX - lastHoverX;
@@ -1669,10 +1703,8 @@
         const inside = overRackY && distX < 0.72;
         if (inside && Math.abs(clampedV) > 0.5) {
           const proximity = 1 - distX / 0.72;
-          // Push garment in direction cursor sweeps (bottom swings opposite like a real hanging pendulum)
           ctrl.swingVel += clampedV * 0.00058 * (0.45 + proximity * 0.9);
           ctrl.pitchVel += Math.abs(clampedV) * 0.00022 * proximity;
-          // Gentle breeze ripple to adjacent dresses
           if (idx > 0) dressSpriteControllers[idx - 1].swingVel += clampedV * 0.00014 * proximity;
           if (idx < dressSpriteControllers.length - 1) dressSpriteControllers[idx + 1].swingVel += clampedV * 0.00014 * proximity;
         }
@@ -1686,13 +1718,20 @@
     renderer.domElement.addEventListener('pointerup', (e) => {
       if (!isDragging) return;
       isDragging = false;
+      const modeUsed = dragMode;
+      dragMode = null;
       try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       const hitIdx = hitTestDress(e.clientX, e.clientY);
       renderer.domElement.style.cursor = hitIdx >= 0 ? 'pointer' : 'grab';
 
-      // Click (not drag) -> open card on dress hit, or close card on empty background hit
-      if (dist <= 6) {
+      // Cap fling velocity so rack never slams harshly into the ends
+      if (modeUsed === 'rack') {
+        camVelX = THREE.MathUtils.clamp(camVelX, -0.32, 0.32);
+      }
+
+      // Click/Tap (not drag) -> open dedicated HD 360° product showcase on dress hit
+      if (dist <= 8) {
         if (hitIdx >= 0) {
           selectDress(hitIdx, true);
         } else if (isDetailOpen) {
@@ -1707,17 +1746,20 @@
 
     renderer.domElement.addEventListener('pointercancel', () => {
       isDragging = false;
+      dragMode = null;
       renderer.domElement.style.cursor = 'grab';
     });
 
     window.addEventListener('resize', applyFixedCameraFraming);
 
-    // Allow smooth horizontal wheel/trackpad scrolling along the long 7-dress rack
+    // Smooth horizontal wheel/trackpad scrolling along the long 7-dress rack with inertia
     renderer.domElement.addEventListener('wheel', (e) => {
       if (isDetailOpen) return;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(delta) > 2) {
-        camTargetX = THREE.MathUtils.clamp(camTargetX + delta * 0.006, minCamX, maxCamX);
+      if (Math.abs(delta) > 1) {
+        const shift = THREE.MathUtils.clamp(delta * 0.0055, -0.45, 0.45);
+        camTargetX = THREE.MathUtils.clamp(camTargetX + shift, minCamX, maxCamX);
+        camVelX = camVelX * 0.4 + shift * 0.25;
       }
     }, { passive: true });
 
@@ -1916,7 +1958,7 @@
         const g = ctrl.group;
 
         // Smooth spin inertia after releasing drag
-        if (!(isDragging && isSelected)) {
+        if (!(isDragging && dragMode === 'spin' && idx === dragDressIdx)) {
           ctrl.spinYaw += ctrl.spinVel * (dt * 60);
           ctrl.spinVel *= Math.pow(0.915, dt * 60);
           if (Math.abs(ctrl.spinVel) < 0.00018) ctrl.spinVel = 0;
@@ -1980,8 +2022,13 @@
       const spotTargetX = (currentIndex - rackCenterOffset) * RACK_SPACING;
       focusSpotLight.position.x += (spotTargetX - focusSpotLight.position.x) * damp(6.5);
 
-      // Smoothly glide camera horizontally along the long boutique rack to follow selected dress
-      camCurrentX += (camTargetX - camCurrentX) * damp(6.5);
+      // Smooth rack swipe inertia & camera glide along the 7-dress boutique rail
+      if (!(isDragging && dragMode === 'rack') && Math.abs(camVelX) > 0.0002) {
+        camTargetX = THREE.MathUtils.clamp(camTargetX + camVelX * (dt * 60), minCamX, maxCamX);
+        camVelX *= Math.pow(0.91, dt * 60);
+        if (camTargetX === minCamX || camTargetX === maxCamX) camVelX *= 0.5;
+      }
+      camCurrentX += (camTargetX - camCurrentX) * damp(isDragging && dragMode === 'rack' ? 16 : 7.5);
       const isMobile = window.innerWidth < 640;
       camera.position.x = camCurrentX;
       camera.lookAt(camCurrentX, isMobile ? 1.38 : 1.46, 0);
