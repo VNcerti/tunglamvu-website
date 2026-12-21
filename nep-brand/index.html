@@ -304,6 +304,53 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+
+    /* High-Tech AI Skeleton Loading Shimmer & Laser Scan */
+    .ai-skeleton-card {
+      background: linear-gradient(135deg, #F4EFE8 0%, #EAE2D6 45%, #F8F4EE 55%, #E7DDD0 100%);
+      background-size: 260% 260%;
+      animation: aiShimmer 2.4s ease-in-out infinite;
+    }
+
+    @keyframes aiShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .ai-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #BFA37E 25%, #2A2622 50%, #BFA37E 75%, transparent 100%);
+      box-shadow: 0 0 18px 4px rgba(191, 163, 126, 0.55);
+      animation: aiScanSweep 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes aiScanSweep {
+      0% { top: 6%; opacity: 0.4; }
+      50% { top: 92%; opacity: 1; }
+      100% { top: 6%; opacity: 0.4; }
+    }
+
+    .ai-pulse-grid {
+      background-image:
+        linear-gradient(rgba(142, 120, 93, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(142, 120, 93, 0.09) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .ai-bar-shimmer {
+      background: linear-gradient(90deg, rgba(42, 38, 34, 0.07) 25%, rgba(255, 255, 255, 0.65) 50%, rgba(42, 38, 34, 0.07) 75%);
+      background-size: 200% 100%;
+      animation: barSweep 1.5s linear infinite;
+    }
+
+    @keyframes barSweep {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
   </style>
 </head>
 <body>
@@ -371,12 +418,15 @@
     Chạm vào váy để xem chi tiết
   </div>
 
-  <!-- Bottom Center Color Swatch Indicator Pill -->
-  <nav aria-label="Chọn mẫu váy" class="fixed bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-4 py-2.5 flex items-center gap-3.5 h-10 sm:h-auto">
-    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="0" style="background:#F5EFE4;" title="Set Tweed & Tulle Cổ Sen Kem"></button>
-    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="1" style="background:#F8F4EC;" title="Set Váy Hoa Nổi 3D Kem"></button>
-    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="2" style="background:#EFE9DC;" title="Váy Ren Cổ Tàu Khuy Nơ Đen"></button>
-    <button class="swatch-dot w-4 h-4 rounded-full border border-black/10" data-index="3" style="background:#AEC5DE;" title="Váy Tweed Cổ Vuông Xanh Phấn"></button>
+  <!-- Bottom Center Color Swatch Indicator Pill (7 Dresses) -->
+  <nav aria-label="Chọn mẫu váy" class="fixed bottom-6 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-3.5 sm:px-4 py-2.5 flex items-center gap-2.5 sm:gap-3 h-10 sm:h-auto">
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="0" style="background:#F5EFE4;" title="Set Tweed & Tulle Cổ Sen Kem"></button>
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="1" style="background:#F8F4EC;" title="Set Váy Hoa Nổi 3D Kem"></button>
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="2" style="background:#EFE9DC;" title="Váy Ren Cổ Tàu Khuy Nơ Đen"></button>
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="3" style="background:#AEC5DE;" title="Váy Tweed Cổ Vuông Xanh Phấn"></button>
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="4" style="background:#C2CF9A;" title="Set Linen Cổ Yếm Thêu Hoa Xanh Cốm"></button>
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="5" style="background:#EFE6CE;" title="[BST HOLIDAY - XMAS] Crimson Bow Dress"></button>
+    <button class="swatch-dot w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-black/10" data-index="6" style="background:#F3E5C8;" title="Váy Tơ Tầng 12 Con Giáp Trắng Kem"></button>
   </nav>
 
   <!-- Dedicated Single-Product Showcase Overlay Page -->
@@ -478,9 +528,9 @@
     </div>
   </aside>
 
-  <!-- AI Virtual Try-On Modal -->
+  <!-- AI Virtual Try-On Modal (Single-Slot Flow: Upload -> Tech Skeleton Loading -> Result) -->
   <div id="tryon-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#2A2622]/30 backdrop-blur-md">
-    <div class="modal-sheet glass-panel relative w-full max-w-2xl rounded-[26px] p-5 sm:p-7 max-h-[92vh] overflow-y-auto">
+    <div class="modal-sheet glass-panel relative w-full max-w-[440px] rounded-[28px] p-5 sm:p-6 max-h-[92dvh] overflow-y-auto">
       <!-- Close Button -->
       <button id="close-tryon-btn" class="glass-btn absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-[#2A2622]" aria-label="Đóng">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -491,53 +541,66 @@
       <!-- Modal Header -->
       <div class="pr-10">
         <span class="text-[10px] uppercase tracking-[0.26em] text-[#8E785D] font-medium">NẾP Studio · AI Try-On</span>
-        <h3 class="font-serif-display text-2xl sm:text-3xl font-medium text-[#2A2622] mt-1">Thử váy xinh cùng NẾP AI</h3>
-        <p class="text-xs text-[#6E665D] mt-1">
+        <h3 class="font-serif-display text-2xl sm:text-[28px] font-medium text-[#2A2622] mt-0.5 leading-tight">Thử váy xinh cùng NẾP AI</h3>
+        <p class="text-[11.5px] text-[#6E665D] mt-1 line-clamp-1">
           Đang chọn: <strong id="tryon-dress-label" class="font-medium text-[#2A2622]">Set Tweed & Tulle Cổ Sen Kem</strong>
         </p>
       </div>
 
-      <!-- Content Grid: Upload + Result -->
-      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Left: Upload Area -->
-        <div class="flex flex-col">
-          <label for="tryon-file-input" id="tryon-dropzone" class="relative flex flex-col items-center justify-center w-full aspect-[3/4] rounded-2xl border border-dashed border-[#BFA37E]/70 bg-white/50 hover:bg-white/75 transition-colors cursor-pointer overflow-hidden p-4 text-center">
-            <img id="tryon-upload-preview" alt="Ảnh khách hàng" class="hidden absolute inset-0 w-full h-full object-cover" />
-            <div id="tryon-upload-placeholder" class="flex flex-col items-center gap-2.5">
-              <div class="w-11 h-11 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#8E785D]">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="17 8 12 3 7 8"/>
-                  <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-              </div>
-              <span class="text-xs font-medium text-[#2A2622]">Tải ảnh chân dung của bạn</span>
-              <span class="text-[11px] text-[#7A7268] leading-relaxed">Chọn ảnh rõ mặt, ánh sáng tốt<br/>(JPG, PNG)</span>
-            </div>
-          </label>
-          <input id="tryon-file-input" type="file" accept="image/*" class="hidden" />
-        </div>
-
-        <!-- Right: AI Generated Result -->
-        <div class="flex flex-col">
-          <div class="relative flex flex-col items-center justify-center w-full aspect-[3/4] rounded-2xl bg-[#F2EDE4]/80 border border-white/80 overflow-hidden p-4 text-center">
-            <img id="tryon-result-img" alt="Kết quả mặc thử AI" class="hidden absolute inset-0 w-full h-full object-cover" />
-
-            <!-- Idle State -->
-            <div id="tryon-result-idle" class="flex flex-col items-center gap-2 text-[#7A7268]">
-              <svg class="w-8 h-8 opacity-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
-                <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+      <!-- Single Focused Slot -->
+      <div class="mt-4">
+        <!-- State 1: Upload Only -->
+        <label for="tryon-file-input" id="tryon-dropzone" class="relative flex flex-col items-center justify-center w-full aspect-[3/4] max-h-[430px] mx-auto rounded-2xl border border-dashed border-[#BFA37E]/80 bg-white/55 hover:bg-white/75 transition-colors cursor-pointer overflow-hidden p-5 text-center">
+          <img id="tryon-upload-preview" alt="Ảnh khách hàng" class="hidden absolute inset-0 w-full h-full object-cover" />
+          <div id="tryon-upload-placeholder" class="flex flex-col items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#8E785D] shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              <span class="text-xs leading-relaxed">Ảnh mặc thử sẽ hiển thị tại đây</span>
+            </div>
+            <span class="text-[13.5px] font-medium text-[#2A2622]">Tải ảnh chân dung của bạn</span>
+            <span class="text-[11.5px] text-[#7A7268] leading-relaxed">Chọn ảnh rõ mặt, ánh sáng tốt<br/>(JPG, PNG)</span>
+          </div>
+        </label>
+        <input id="tryon-file-input" type="file" accept="image/*" class="hidden" />
+
+        <!-- State 2: High-Tech AI Skeleton Loading Card -->
+        <div id="tryon-result-loading" class="hidden relative flex-col items-center justify-center w-full aspect-[3/4] max-h-[430px] mx-auto rounded-2xl ai-skeleton-card border border-[#BFA37E]/45 overflow-hidden p-6 text-center shadow-inner">
+          <div class="absolute inset-0 ai-pulse-grid opacity-70 pointer-events-none"></div>
+          <div class="ai-scan-line pointer-events-none"></div>
+
+          <!-- Minimal Dress Silhouette Skeleton -->
+          <div class="relative z-10 flex flex-col items-center gap-4 w-full max-w-[210px]">
+            <div class="relative w-24 h-32 flex items-center justify-center">
+              <svg class="w-24 h-32 text-[#8E785D]/45 animate-pulse" viewBox="0 0 100 130" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M36 12 C42 20, 58 20, 64 12"/>
+                <path d="M36 12 L24 34 L34 40 L37 56 L18 116 Q50 124 82 116 L63 56 L66 40 L76 34 L64 12"/>
+                <path d="M37 56 Q50 61 63 56" stroke-dasharray="4 4"/>
+              </svg>
+              <div class="absolute -inset-2 rounded-2xl border border-[#BFA37E]/30 animate-ping" style="animation-duration: 2.2s;"></div>
             </div>
 
-            <!-- Loading State -->
-            <div id="tryon-result-loading" class="hidden flex-col items-center gap-3">
-              <div class="tryon-spinner"></div>
-              <span class="text-xs font-medium text-[#2A2622]">Đang lên phom váy trên ảnh...</span>
-              <span class="text-[11px] text-[#7A7268]">Quá trình mất khoảng vài giây</span>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/75 border border-white/90 text-[10px] uppercase tracking-[0.2em] font-semibold text-[#595148] shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#8E785D] animate-pulse"></span>
+              <span>NẾP AI Engine</span>
+            </div>
+
+            <span id="tryon-loading-step" class="text-[12.5px] font-medium text-[#2A2622]">Đang nhận diện dáng & ánh sáng...</span>
+
+            <!-- Skeleton progress bars -->
+            <div class="w-full space-y-2 pt-1">
+              <div class="h-1.5 w-full rounded-full ai-bar-shimmer"></div>
+              <div class="h-1.5 w-4/5 mx-auto rounded-full ai-bar-shimmer" style="animation-delay: 0.25s;"></div>
+              <div class="h-1.5 w-3/5 mx-auto rounded-full ai-bar-shimmer" style="animation-delay: 0.45s;"></div>
             </div>
           </div>
+        </div>
+
+        <!-- State 3: Single Generated Result Card -->
+        <div id="tryon-result-card" class="hidden relative w-full aspect-[3/4] max-h-[430px] mx-auto rounded-2xl bg-[#F2EDE4] border border-white/85 overflow-hidden shadow-md">
+          <img id="tryon-result-img" alt="Kết quả mặc thử AI" class="w-full h-full object-cover" />
         </div>
       </div>
 
@@ -545,31 +608,36 @@
       <p id="tryon-error" class="hidden mt-3 text-xs text-[#9E3F35] bg-[#9E3F35]/10 px-3.5 py-2 rounded-xl text-center"></p>
 
       <!-- Action Bar -->
-      <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
-        <button id="tryon-reset-btn" class="glass-btn px-4 h-10 rounded-full text-xs font-medium text-[#5C554E]">
-          Đổi ảnh khác
+      <div class="mt-4 flex items-center justify-center gap-2.5">
+        <!-- Upload phase button -->
+        <button id="tryon-generate-btn" disabled class="btn-primary-nep w-full h-11 rounded-full text-[13px] font-medium tracking-wide disabled:opacity-40 disabled:pointer-events-none">
+          Thử váy ngay!
         </button>
 
-        <div class="flex items-center gap-2">
-          <a id="tryon-download-btn" download="nep-tryon.png" class="hidden glass-btn px-4 h-10 rounded-full text-xs font-medium text-[#2A2622] flex items-center gap-1.5">
-            <span>Tải ảnh</span>
-          </a>
-          <button id="tryon-generate-btn" disabled class="btn-primary-nep px-5 h-10 rounded-full text-xs font-medium tracking-wide disabled:opacity-40 disabled:pointer-events-none">
-            Tạo ảnh mặc thử
-          </button>
-        </div>
+        <!-- Result phase buttons -->
+        <a id="tryon-download-btn" download="nep-tryon.png" class="hidden btn-primary-nep flex-1 h-11 rounded-full text-[13px] font-medium tracking-wide flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Tải ảnh ngay</span>
+        </a>
+        <button id="tryon-reset-btn" class="hidden glass-btn flex-1 h-11 rounded-full text-[13px] font-medium text-[#2A2622]">
+          Đổi ảnh khác
+        </button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. COLLECTION DATA — NẾP (4 Mẫu Váy Thực Tế Từ Turnaround Sheet)
+    // 1. COLLECTION DATA — NẾP (7 Mẫu Váy Thực Tế Trên Kệ Trượt Dài)
     // =========================================================================
     const DRESSES = [
       {
         id: 'tweed-tulle-cream',
-        indexLabel: '01 / 04',
+        indexLabel: '01 / 07',
         name: 'Set Tweed & Tulle Cổ Sen Kem',
         tag: 'Tweed & Tulle',
         colorName: 'Kem ngà',
@@ -581,7 +649,7 @@
       },
       {
         id: 'floral-3d-ivory',
-        indexLabel: '02 / 04',
+        indexLabel: '02 / 07',
         name: 'Set Váy Hoa Nổi 3D Kem',
         tag: 'Hoa 3D nổi',
         colorName: 'Trắng kem',
@@ -593,7 +661,7 @@
       },
       {
         id: 'lace-frog-button',
-        indexLabel: '03 / 04',
+        indexLabel: '03 / 07',
         name: 'Váy Ren Cổ Tàu Khuy Nơ Đen',
         tag: 'Ren hoa',
         colorName: 'Kem ren',
@@ -605,7 +673,7 @@
       },
       {
         id: 'blue-tweed-mini',
-        indexLabel: '04 / 04',
+        indexLabel: '04 / 07',
         name: 'Váy Tweed Cổ Vuông Xanh Phấn',
         tag: 'Tweed dệt',
         colorName: 'Xanh phấn',
@@ -614,6 +682,42 @@
         sheenHex: 0xE2EEFA,
         silhouette: 'blue-tweed',
         desc: 'Váy mini dáng chữ A ôm nhẹ vòng eo bằng vải tweed dệt xanh pastel, thiết kế hai dây bản to và cổ vuông hiện đại tôn dáng.'
+      },
+      {
+        id: 'linen-green-halter',
+        indexLabel: '05 / 07',
+        name: 'Set Linen Cổ Yếm Thêu Hoa Xanh Cốm',
+        tag: 'Linen thêu',
+        colorName: 'Xanh cốm',
+        price: '699.000đ',
+        hex: 0xC2CF9A,
+        sheenHex: 0xECF2D8,
+        silhouette: 'linen-green',
+        desc: 'Set áo cổ yếm buộc dây chéo phối chân váy midi chất linen thêu hoa chỉ trắng mềm thoáng, tôn dáng nhẹ nhàng.'
+      },
+      {
+        id: 'crimson-bow-xmas',
+        indexLabel: '06 / 07',
+        name: '[BST HOLIDAY - XMAS] Crimson Bow Dress – Đầm hai dây trắng kem phối nơ đỏ đô | NẾP',
+        tag: 'Holiday Xmas',
+        colorName: 'Trắng kem',
+        price: '799.000đ',
+        hex: 0xEFE6CE,
+        sheenHex: 0xFFFBF2,
+        silhouette: 'crimson-bow',
+        desc: 'Đầm midi hai dây trắng kem viền đỏ đô, điểm nhấn nơ đỏ nổi bật, dải ren ngang ngực và hàng cúc ngọc tinh tế.'
+      },
+      {
+        id: 'zodiac-tiered-cream',
+        indexLabel: '07 / 07',
+        name: 'Váy Tơ Tầng 12 Con Giáp Trắng Kem',
+        tag: 'Tơ tầng',
+        colorName: 'Trắng kem',
+        price: '899.000đ',
+        hex: 0xF3E5C8,
+        sheenHex: 0xFFF9EC,
+        silhouette: 'zodiac-tiered',
+        desc: 'Váy tơ tầng bồng bềnh cổ trụ thêu chỉ vàng, tay cape xếp ly viền tua rua điểm họa tiết 12 con giáp nghệ thuật.'
       }
     ];
 
@@ -632,7 +736,7 @@
     // Embedded lossless crisp 4-dress x 6-angle turnaround atlas (no JPEG chroma blur)
     const ATLAS_URL = "./assets/atlas_hd.png";
     const ATLAS_COLS = 4;
-    const ATLAS_ROWS = 4;
+    const ATLAS_ROWS = 7;
     const ATLAS_CELL_W = 280;
     const ATLAS_CELL_H = 408;
 
@@ -823,8 +927,14 @@
       return new THREE.CanvasTexture(c);
     }
 
-    const rackSpan = RACK_SPACING * 3 + 1.92;
+    const rackSpan = RACK_SPACING * (DRESSES.length - 1) + 1.92;
     const halfSpan = rackSpan / 2;
+    const visibleRackSpan = RACK_SPACING * 3 + 1.92;
+    const rackCenterOffset = (DRESSES.length - 1) / 2;
+    const maxCamX = (DRESSES.length - 2.5 - rackCenterOffset) * RACK_SPACING;
+    const minCamX = -maxCamX;
+    let camCurrentX = minCamX;
+    let camTargetX = minCamX;
 
     const brassMat = new THREE.MeshStandardMaterial({
       color: 0xD2B587,
@@ -928,7 +1038,7 @@
           new THREE.PlaneGeometry(1.75, 2.75),
           new THREE.MeshBasicMaterial({ map: wallGlowTex, transparent: true, depthWrite: false })
         );
-        glow.position.set((idx - 1.5) * RACK_SPACING, 2.08, -2.40);
+        glow.position.set((idx - rackCenterOffset) * RACK_SPACING, 2.08, -2.40);
         scene.add(glow);
       });
     })();
@@ -1184,7 +1294,7 @@
 
     function buildDressGroup(data, idx) {
       const group = new THREE.Group();
-      const xPos = (idx - 1.5) * RACK_SPACING;
+      const xPos = (idx - rackCenterOffset) * RACK_SPACING;
       group.position.set(xPos, RACK_TOP_Y, 0);
       group.userData = { index: idx, baseX: xPos, phase: idx * 1.15 };
 
@@ -1276,15 +1386,15 @@
       camera.updateProjectionMatrix();
 
       const fovRad = THREE.MathUtils.degToRad(camera.fov);
-      // Tighter framing on mobile portrait so all 4 dresses read larger & balanced; desktop stays 100% identical
-      const halfSpanW = (rackSpan + (isMobile ? 0.52 : 1.1)) / 2;
+      // Tighter framing on mobile portrait showing 4 dresses at a time along the long sliding rack
+      const halfSpanW = (visibleRackSpan + (isMobile ? 0.52 : 1.1)) / 2;
       const halfSpanH = isMobile ? 2.05 : 1.92;
       const distW = halfSpanW / (Math.tan(fovRad / 2) * camera.aspect);
       const distH = halfSpanH / Math.tan(fovRad / 2);
       const camZ = Math.max(distW, distH);
 
-      camera.position.set(0, isMobile ? 1.50 : 1.56, camZ);
-      camera.lookAt(0, isMobile ? 1.38 : 1.46, 0);
+      camera.position.set(camCurrentX, isMobile ? 1.50 : 1.56, camZ);
+      camera.lookAt(camCurrentX, isMobile ? 1.38 : 1.46, 0);
       renderer.setSize(w, h);
     }
     applyFixedCameraFraming();
@@ -1426,6 +1536,8 @@
 
     function selectDress(idx, showCard = false) {
       currentIndex = (idx + DRESSES.length) % DRESSES.length;
+      const dressX = (currentIndex - rackCenterOffset) * RACK_SPACING;
+      camTargetX = THREE.MathUtils.clamp(dressX, minCamX, maxCamX);
       updateProductUI(currentIndex);
       if (showCard) openProductCard();
     }
@@ -1600,23 +1712,67 @@
 
     window.addEventListener('resize', applyFixedCameraFraming);
 
+    // Allow smooth horizontal wheel/trackpad scrolling along the long 7-dress rack
+    renderer.domElement.addEventListener('wheel', (e) => {
+      if (isDetailOpen) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) > 2) {
+        camTargetX = THREE.MathUtils.clamp(camTargetX + delta * 0.006, minCamX, maxCamX);
+      }
+    }, { passive: true });
+
     // =========================================================================
-    // 8B. AI VIRTUAL TRY-ON (Gemini 3.1 Flash Image — Image-to-Image)
+    // 8B. AI VIRTUAL TRY-ON (Single-Slot: Upload -> Tech Skeleton -> Result)
     // =========================================================================
     const tryonModal = document.getElementById('tryon-modal');
+    const tryonDropzone = document.getElementById('tryon-dropzone');
     const tryonFileInput = document.getElementById('tryon-file-input');
     const tryonUploadPreview = document.getElementById('tryon-upload-preview');
     const tryonUploadPlaceholder = document.getElementById('tryon-upload-placeholder');
+    const tryonResultCard = document.getElementById('tryon-result-card');
     const tryonResultImg = document.getElementById('tryon-result-img');
-    const tryonResultIdle = document.getElementById('tryon-result-idle');
     const tryonResultLoading = document.getElementById('tryon-result-loading');
+    const tryonLoadingStep = document.getElementById('tryon-loading-step');
     const tryonGenerateBtn = document.getElementById('tryon-generate-btn');
     const tryonDownloadBtn = document.getElementById('tryon-download-btn');
+    const tryonResetBtn = document.getElementById('tryon-reset-btn');
     const tryonError = document.getElementById('tryon-error');
     const tryonDressLabel = document.getElementById('tryon-dress-label');
 
     let uploadedBase64 = null;
     let uploadedMimeType = 'image/jpeg';
+    let tryonStepTimer = null;
+
+    const TRYON_LOADING_STEPS = [
+      'Đang nhận diện dáng & ánh sáng...',
+      'Đang ghép phom váy theo đường nét...',
+      'Hoàn thiện chất liệu vải & đổ bóng...'
+    ];
+
+    function setTryonState(state) {
+      // state: 'upload' | 'loading' | 'result'
+      tryonDropzone.classList.toggle('hidden', state !== 'upload');
+      tryonResultLoading.classList.toggle('hidden', state !== 'loading');
+      tryonResultLoading.classList.toggle('flex', state === 'loading');
+      tryonResultCard.classList.toggle('hidden', state !== 'result');
+
+      tryonGenerateBtn.classList.toggle('hidden', state === 'result');
+      tryonDownloadBtn.classList.toggle('hidden', state !== 'result');
+      tryonResetBtn.classList.toggle('hidden', state !== 'result');
+
+      if (state === 'loading') {
+        let stepIdx = 0;
+        tryonLoadingStep.textContent = TRYON_LOADING_STEPS[0];
+        clearInterval(tryonStepTimer);
+        tryonStepTimer = setInterval(() => {
+          stepIdx = (stepIdx + 1) % TRYON_LOADING_STEPS.length;
+          tryonLoadingStep.textContent = TRYON_LOADING_STEPS[stepIdx];
+        }, 2400);
+      } else {
+        clearInterval(tryonStepTimer);
+        tryonStepTimer = null;
+      }
+    }
 
     function openTryonModal() {
       const d = DRESSES[currentIndex];
@@ -1662,6 +1818,7 @@
           tryonUploadPreview.classList.remove('hidden');
           tryonUploadPlaceholder.classList.add('hidden');
           tryonGenerateBtn.disabled = false;
+          setTryonState('upload');
         };
         img.onerror = () => {
           tryonError.textContent = 'Không thể đọc tệp ảnh này. Vui lòng thử ảnh JPG hoặc PNG khác.';
@@ -1674,29 +1831,15 @@
 
     tryonFileInput.addEventListener('change', (e) => handleTryonFile(e.target.files[0]));
 
-    document.getElementById('tryon-reset-btn').addEventListener('click', () => {
+    tryonResetBtn.addEventListener('click', () => {
       uploadedBase64 = null;
       tryonFileInput.value = '';
       tryonUploadPreview.classList.add('hidden');
       tryonUploadPlaceholder.classList.remove('hidden');
-      tryonResultImg.classList.add('hidden');
-      tryonResultIdle.classList.remove('hidden');
-      tryonResultLoading.classList.add('hidden');
-      tryonDownloadBtn.classList.add('hidden');
       tryonError.classList.add('hidden');
       tryonGenerateBtn.disabled = true;
+      setTryonState('upload');
     });
-
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const res = await fetch(url, options);
-        if (res.ok) return res;
-        if (attempt === maxRetries) return res;
-        await new Promise((r) => setTimeout(r, delay));
-        delay *= 2;
-      }
-    }
 
     // Same-origin on Vercel; automatically points to Vercel API if opened via GitHub Pages domain
     const TRYON_API_URL = location.hostname === 'tunglamvu.io.vn' || location.hostname === 'www.tunglamvu.io.vn'
@@ -1716,12 +1859,8 @@
       const d = DRESSES[currentIndex];
 
       tryonError.classList.add('hidden');
-      tryonResultIdle.classList.add('hidden');
-      tryonResultImg.classList.add('hidden');
-      tryonDownloadBtn.classList.add('hidden');
-      tryonResultLoading.classList.remove('hidden');
-      tryonResultLoading.classList.add('flex');
       tryonGenerateBtn.disabled = true;
+      setTryonState('loading');
 
       try {
         const response = await fetch(TRYON_API_URL, {
@@ -1740,24 +1879,21 @@
           const mime = result.mimeType || 'image/png';
           const outUrl = `data:${mime};base64,${result.data}`;
           tryonResultImg.src = outUrl;
-          tryonResultImg.classList.remove('hidden');
           tryonDownloadBtn.href = outUrl;
           tryonDownloadBtn.download = `nep-${d.id}-tryon.png`;
-          tryonDownloadBtn.classList.remove('hidden');
           tryonCooldownUntil = Date.now() + 10000;
+          setTryonState('result');
           showToast('Đã tạo ảnh mặc thử thành công!');
         } else {
-          tryonResultIdle.classList.remove('hidden');
+          setTryonState('upload');
           tryonError.textContent = result.error || 'Không thể tạo ảnh mặc thử lúc này. Vui lòng thử lại với ảnh rõ mặt hơn.';
           tryonError.classList.remove('hidden');
         }
       } catch (err) {
-        tryonResultIdle.classList.remove('hidden');
+        setTryonState('upload');
         tryonError.textContent = 'Không thể kết nối máy chủ NẾP AI. Vui lòng kiểm tra mạng và thử lại.';
         tryonError.classList.remove('hidden');
       } finally {
-        tryonResultLoading.classList.add('hidden');
-        tryonResultLoading.classList.remove('flex');
         tryonGenerateBtn.disabled = !uploadedBase64;
       }
     });
@@ -1841,8 +1977,14 @@
         }
       }
 
-      const spotTargetX = (currentIndex - 1.5) * RACK_SPACING;
+      const spotTargetX = (currentIndex - rackCenterOffset) * RACK_SPACING;
       focusSpotLight.position.x += (spotTargetX - focusSpotLight.position.x) * damp(6.5);
+
+      // Smoothly glide camera horizontally along the long boutique rack to follow selected dress
+      camCurrentX += (camTargetX - camCurrentX) * damp(6.5);
+      const isMobile = window.innerWidth < 640;
+      camera.position.x = camCurrentX;
+      camera.lookAt(camCurrentX, isMobile ? 1.38 : 1.46, 0);
 
       renderer.render(scene, camera);
     }

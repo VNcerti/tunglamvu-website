@@ -21,6 +21,21 @@ const DRESS_MAP = {
     file: 'dress_3.jpg',
     color: 'Xanh phấn',
     prompt: 'light powder-blue woven tweed mini dress with wide shoulder straps, structured square neckline, fitted waist, and clean A-line silhouette'
+  },
+  'linen-green-halter': {
+    file: 'dress_4.jpg',
+    color: 'Xanh cốm',
+    prompt: 'light lime-green linen two-piece set with criss-cross halter neck top and matching A-line midi skirt featuring delicate white floral embroidery throughout'
+  },
+  'crimson-bow-xmas': {
+    file: 'dress_5.jpg',
+    color: 'Trắng kem',
+    prompt: 'ivory cream spaghetti-strap midi dress with deep crimson-red trim along the straight neckline, a crimson velvet bow at center chest, delicate gold braided lace trim under bust, and small pearl buttons down the bodice'
+  },
+  'zodiac-tiered-cream': {
+    file: 'dress_6.jpg',
+    color: 'Trắng kem',
+    prompt: 'ivory sheer tiered chiffon dress with gold-embroidered mandarin collar, pleated ruffle cape sleeves with gold border, gold tassel fringe trim, and artistic colorful circular medallions featuring the 12 zodiac animals around the skirt tiers'
   }
 };
 
