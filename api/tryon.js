@@ -1,11 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 
-// Free Hugging Face Spaces running IDM-VTON (ZeroGPU) with automatic failover.
-// No credit card required; optional HF_TOKEN env var increases personal ZeroGPU quota.
-const HF_SPACES = [
-  'https://yisol-idm-vton.hf.space',
-  'https://nymbo-virtual-try-on.hf.space'
+// Free Hugging Face ZeroGPU Virtual Try-On Spaces with 3-tier automatic failover.
+// No credit card required; setting optional HF_TOKEN env var on Vercel grants personal ZeroGPU quota.
+const PROVIDERS = [
+  { kind: 'idm-vton', host: 'https://yisol-idm-vton.hf.space', timeoutMs: 20_000 },
+  { kind: 'idm-vton', host: 'https://nymbo-virtual-try-on.hf.space', timeoutMs: 18_000 },
+  { kind: 'ootd-dc', host: 'https://levihsu-ootdiffusion.hf.space', timeoutMs: 18_000 }
 ];
 
 const DRESS_MAP = {
@@ -67,20 +68,21 @@ function extFromMime(mime) {
   return 'jpg';
 }
 
-async function uploadToGradio(host, buffer, mime, filename) {
+async function uploadToGradio(host, apiPrefix, buffer, mime, filename, signal) {
   const form = new FormData();
   form.append('files', new Blob([buffer], { type: mime }), filename);
-  const res = await fetch(`${host}/upload`, {
+  const res = await fetch(`${host}${apiPrefix}/upload`, {
     method: 'POST',
     headers: getAuthHeaders(),
-    body: form
+    body: form,
+    signal
   });
   if (!res.ok) throw new Error(`Upload failed (${res.status})`);
   const paths = await res.json();
   if (!Array.isArray(paths) || !paths[0]) throw new Error('Invalid upload response');
   return {
     path: paths[0],
-    url: `${host}/file=${paths[0]}`,
+    url: `${host}${apiPrefix}/file=${paths[0]}`,
     meta: { _type: 'gradio.FileData' }
   };
 }
@@ -94,13 +96,14 @@ function parseSseResult(rawText) {
     } else if (line.startsWith('data:')) {
       const payload = line.slice(5).trim();
       if (lastEvent === 'error') {
-        throw new Error(payload || 'Space error');
+        const isNullOrEmpty = !payload || payload === 'null' || payload === 'undefined';
+        throw new Error(isNullOrEmpty ? 'ZEROGPU_BUSY' : payload);
       }
       if (lastEvent === 'complete') {
         try {
           lastData = JSON.parse(payload);
         } catch (_) {
-          throw new Error('Could not parse Space result');
+          throw new Error('PARSE_ERROR');
         }
       }
     }
@@ -108,55 +111,69 @@ function parseSseResult(rawText) {
   return lastData;
 }
 
-async function runIdmVtonSpace(host, personBuf, personMime, dressBuf, garmentDes, timeoutMs) {
+async function downloadImageAsBase64(host, apiPrefix, imgObj, signal) {
+  const candidate = imgObj?.image || imgObj;
+  const imgUrl = candidate?.url || (candidate?.path ? `${host}${apiPrefix}/file=${candidate.path}` : null);
+  if (!imgUrl) throw new Error('MISSING_IMAGE_URL');
+  const imgRes = await fetch(imgUrl, { headers: getAuthHeaders(), signal });
+  if (!imgRes.ok) throw new Error(`DOWNLOAD_${imgRes.status}`);
+  const outMime = imgRes.headers.get('content-type') || 'image/png';
+  const outBuf = Buffer.from(await imgRes.arrayBuffer());
+  return {
+    mimeType: outMime.startsWith('image/') ? outMime.split(';')[0] : 'image/png',
+    data: outBuf.toString('base64')
+  };
+}
+
+async function runProvider(provider, personBuf, personMime, dressBuf, garmentDes) {
+  const { kind, host, timeoutMs } = provider;
+  const apiPrefix = kind === 'ootd-dc' ? '/gradio_api' : '';
+  const endpoint = kind === 'ootd-dc' ? '/process_dc' : '/tryon';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const personFile = await uploadToGradio(host, personBuf, personMime, `person.${extFromMime(personMime)}`);
-    const garmentFile = await uploadToGradio(host, dressBuf, 'image/jpeg', 'garment.jpg');
 
-    const callRes = await fetch(`${host}/call/tryon`, {
-      method: 'POST',
-      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({
-        data: [
+  try {
+    const personFile = await uploadToGradio(
+      host, apiPrefix, personBuf, personMime, `person.${extFromMime(personMime)}`, controller.signal
+    );
+    const garmentFile = await uploadToGradio(
+      host, apiPrefix, dressBuf, 'image/jpeg', 'garment.jpg', controller.signal
+    );
+
+    const data = kind === 'ootd-dc'
+      ? [personFile, garmentFile, 'Dress', 1, 20, 2.0, -1]
+      : [
           { background: personFile, layers: [], composite: null },
           garmentFile,
           garmentDes,
           true,  // auto-masking
-          false, // auto-crop (keep full portrait framing)
-          25,    // denoising steps (balanced speed & quality)
-          42     // deterministic seed
-        ]
-      }),
+          false, // auto-crop off to keep full portrait framing
+          20,    // faster denoising steps (fits comfortably inside Vercel timeout)
+          42
+        ];
+
+    const callRes = await fetch(`${host}${apiPrefix}/call${endpoint}`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ data }),
       signal: controller.signal
     });
-    if (!callRes.ok) throw new Error(`Call failed (${callRes.status})`);
+    if (!callRes.ok) throw new Error(`CALL_${callRes.status}`);
     const { event_id: eventId } = await callRes.json();
-    if (!eventId) throw new Error('Missing event_id');
+    if (!eventId) throw new Error('MISSING_EVENT_ID');
 
-    const sseRes = await fetch(`${host}/call/tryon/${eventId}`, {
+    const sseRes = await fetch(`${host}${apiPrefix}/call${endpoint}/${eventId}`, {
       headers: getAuthHeaders(),
       signal: controller.signal
     });
-    if (!sseRes.ok) throw new Error(`Stream failed (${sseRes.status})`);
+    if (!sseRes.ok) throw new Error(`STREAM_${sseRes.status}`);
     const rawSse = await sseRes.text();
     const outputs = parseSseResult(rawSse);
-    const outImg = outputs && outputs[0];
-    if (!outImg) throw new Error('No output image returned');
+    const first = Array.isArray(outputs) ? outputs[0] : null;
+    const imgObj = kind === 'ootd-dc' && Array.isArray(first) ? first[0] : first;
+    if (!imgObj) throw new Error('NO_OUTPUT');
 
-    const imgUrl = outImg.url || (outImg.path ? `${host}/file=${outImg.path}` : null);
-    if (!imgUrl) throw new Error('Missing output image URL');
-
-    const imgRes = await fetch(imgUrl, { headers: getAuthHeaders(), signal: controller.signal });
-    if (!imgRes.ok) throw new Error(`Download failed (${imgRes.status})`);
-    const outMime = imgRes.headers.get('content-type') || 'image/png';
-    const outBuf = Buffer.from(await imgRes.arrayBuffer());
-    return {
-      mimeType: outMime.startsWith('image/') ? outMime.split(';')[0] : 'image/png',
-      data: outBuf.toString('base64'),
-      provider: host
-    };
+    return await downloadImageAsBase64(host, apiPrefix, imgObj, controller.signal);
   } finally {
     clearTimeout(timer);
   }
@@ -197,25 +214,25 @@ module.exports = async function handler(req, res) {
 
   const personBuf = Buffer.from(personBase64, 'base64');
   const customSpace = (process.env.HF_TRYON_SPACE || '').trim();
-  const spaces = customSpace ? [customSpace.replace(/\/$/, ''), ...HF_SPACES] : HF_SPACES;
+  const providers = customSpace
+    ? [{ kind: 'idm-vton', host: customSpace.replace(/\/$/, ''), timeoutMs: 22_000 }, ...PROVIDERS]
+    : PROVIDERS;
 
   const errors = [];
-  for (const host of spaces) {
+  for (const provider of providers) {
     try {
-      const result = await runIdmVtonSpace(host, personBuf, safeMime, dressBuf, dress.des, 52_000);
+      const result = await runProvider(provider, personBuf, safeMime, dressBuf, dress.des);
       return res.status(200).json({
         mimeType: result.mimeType,
         data: result.data
       });
     } catch (err) {
-      errors.push(`${host}: ${err.message}`);
+      errors.push(`${provider.host}: ${err.message}`);
     }
   }
 
-  const isQuota = errors.some((m) => /quota|ZeroGPU|exceeded|429/i.test(m));
-  return res.status(isQuota ? 429 : 502).json({
-    error: isQuota
-      ? 'Máy chủ AI miễn phí đang hết lượt hoặc đông người thử cùng lúc. Vui lòng đợi khoảng 1 phút rồi thử lại!'
-      : `Không thể ghép ảnh lúc này trên các máy chủ IDM-VTON miễn phí (${errors.join(' | ')}). Vui lòng thử lại sau.`
+  const busy = errors.some((m) => /ZEROGPU_BUSY|quota|ZeroGPU|exceeded|429|AbortError|aborted/i.test(m));
+  return res.status(busy ? 429 : 502).json({
+    error: 'Máy chủ AI miễn phí đang đông người dùng, vui lòng bấm thử lại sau vài giây.'
   });
 };
